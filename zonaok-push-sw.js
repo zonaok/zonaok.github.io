@@ -22,7 +22,7 @@ self.addEventListener('push', event => {
   } catch (_) {}
   const options = {
     body: notificationText(data.body).slice(0, 300),
-    icon: new URL('icon-192.png', scope).href,
+    icon: new URL('assets/icons/icon-192.png', scope).href,
     data: { url }
   };
   if (typeof data.eventId === 'string' && data.eventId.length <= 200) options.tag = data.eventId;
