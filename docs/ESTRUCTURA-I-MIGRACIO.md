@@ -6,8 +6,8 @@ Estat: proposta pendent de migració i proves. No activar Pages ni importacions 
 
 - `app/`: general, agenda, resultats, actes, classificacions, jugadors, favorits, pronostics.
 - `assets/`: icones, imatges i estils compartits.
-- `dades/HC/`, `dades/HE/`, `dades/comuns/`: dades publicables, segregades per origen i funció.
-- `importadors/HC/`, `importadors/HE/`, `importadors/comuns/`, `importadors/supervisors/`.
+- `dades/HC/`, `dades/HE/`, `dades/WS/`, `dades/comuns/`: dades publicables, segregades per origen i funció.
+- `importadors/HC/`, `importadors/HE/`, `importadors/WS/`, `importadors/comuns/`, `importadors/supervisors/`.
 - `notificacions/`: client, servidor i Cloudflare.
 - `.github/workflows/`: només workflows revisats i preparats per a execució; no activar importadors duplicats durant proves.
 - `tests/`, `docs/`, `schemas/`.
@@ -22,5 +22,7 @@ Estat: proposta pendent de migració i proves. No activar Pages ni importacions 
 4. Mantenir les dades privades exclusivament a ZonaOK-Dades privat. No copiar secrets.
 5. Arxivar workflows antics fora de .github/workflows. Els workflows nous d'importació han de romandre inactius fins al canvi de motor.
 6. Publicar només els fitxers necessaris de la web. Verificar absència de rutes trencades i que arxiu, importadors i fitxers no publicables queden fora de l'artefacte Pages.
-7. FECAPA i RFEP continuen sent les fonts esportives exclusives; un sol motor actiu durant proves. Sincronització unidireccional des de l'original.
-8. Provar HC, HE, PWA, favorits, pronòstics, jugadors, notificacions i sincronització abans del canvi definitiu.
+7. FECAPA (HC), RFEP (HE) i World Skate (WS) són les fonts esportives dels seus àmbits respectius; un sol motor actiu durant proves. Sincronització unidireccional des de l'original.
+8. Provar HC, HE, WS, PWA, favorits, pronòstics, jugadors, notificacions i sincronització abans del canvi definitiu.
+
+WS: tercer àmbit independent. Vegeu [ESTRUCTURA-WS.md](ESTRUCTURA-WS.md). No fusionar la integració WS ni activar importacions sense validació.
