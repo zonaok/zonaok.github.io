@@ -1,0 +1,53 @@
+name: ZonaOK - Supervisor del cicle de partits
+
+on:
+  workflow_dispatch:
+    inputs:
+      imports_only:
+        description: Recuperar només les importacions HC i HE
+        type: boolean
+        default: false
+  schedule:
+    - cron: '1,6,11,16,21,26,31,36,41,46,51,56 * * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  supervisar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    concurrency:
+      group: zonaok-supervisor-independent-v3
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/zonaok_match_cycle.py
+            scripts/zonaok_live_finals.py
+            rfep/auto_he_plan.py
+            zonaok-classificacions.json
+            .github/zonaok-directe-only
+            esp/auto-estat-dades.json
+            zonaok-tots-partits.json
+            esp/agenda.json
+            esp/classificacions.json
+            esp/directe.json
+            esp/resultats.json
+            esp/auto-estat.json
+          sparse-checkout-cone-mode: false
+      - name: Detectar i recuperar execucions endarrerides dins la finestra
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMPORTS_ONLY: ${{ inputs.imports_only }}
+        run: |
+          args=(supervise)
+          if [[ "$IMPORTS_ONLY" == true ]]; then
+            args+=(--imports-only)
+          fi
+          python3 scripts/zonaok_match_cycle.py "${args[@]}"
