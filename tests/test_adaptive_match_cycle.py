@@ -1,0 +1,84 @@
+import sys
+import unittest
+from datetime import datetime
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import zonaok_match_cycle as cycle
+
+def local(day, hour, minute=0):
+    return datetime.fromisoformat(f"{day}T{hour:02d}:{minute:02d}:00").replace(tzinfo=cycle.MADRID)
+
+class AdaptiveCycle(unittest.TestCase):
+    def test_windows_cet_and_cest(self):
+        for day in ("2026-12-07", "2027-07-07"):
+            match = {"iso": day, "time": "20:30", "status": "PREVIA"}
+            for hour, minute, expected in [(18, 29, "idle"), (18, 30, "prepare"),
+                                          (19, 29, "prepare"), (19, 30, "live"),
+                                          (23, 29, "live"), (23, 30, "idle")]:
+                self.assertEqual(cycle.daily_phase([match], {}, local(day,hour,minute)), expected)
+    def test_final_and_no_match(self):
+        day = "2026-12-07"
+        match = {"iso": day, "time": "20:30", "status": "FINAL",
+                 "finalDetectedAt": local(day,22,10).isoformat()}
+        self.assertEqual(cycle.daily_phase([match], {}, local("2026-12-08",0,9)), "live")
+        self.assertEqual(cycle.daily_phase([match], {}, local("2026-12-08",0,10)), "idle")
+        self.assertEqual(cycle.daily_phase([], {}, local(day,20)), "idle")
+        self.assertEqual(cycle.daily_phase([{**match,"status":"AJORNAT"}],{},local(day,20)), "idle")
+    def test_access_hold(self):
+        with patch.object(cycle,"document",return_value={"accessHold":True}), patch.object(cycle,"sport_phase",return_value="live"):
+            self.assertFalse(cycle.sport_window("he",local("2026-12-07",20)))
+            self.assertTrue(cycle.sport_window("hc",local("2026-12-07",20)))
+    def test_no_import_during_idle_or_preparation(self):
+        for slot in ("idle","prepare"):
+            with patch.object(cycle,"sport_phase",return_value=slot), patch.object(cycle,"runs",return_value=[]), patch.object(cycle,"document",return_value={}), patch.object(cycle,"launch") as launch:
+                cycle.clock(slot,local("2026-12-07",17))
+                launch.assert_not_called()
+    def test_backup_clock_recovers_push_for_either_sport(self):
+        for active in ("hc", "he"):
+            for held in (False, True):
+                with self.subTest(active=active, held=held), \
+                     patch.object(cycle, "sport_phase", side_effect=lambda sport, now: "live" if sport == active else "idle"), \
+                     patch.object(cycle, "he_access_held", return_value=held), \
+                     patch.object(cycle, "nocturn_worker_active", return_value=False), \
+                     patch.object(cycle, "report_freshness"), \
+                     patch.object(cycle, "stale_targets", return_value=["push"]) as targets, \
+                     patch.object(cycle, "launch") as launch:
+                    cycle.clock("live", local("2026-12-07", 20))
+                    self.assertTrue(targets.call_args.args[0]["push"])
+                    self.assertEqual(targets.call_args.args[0]["he"], active == "he" and not held)
+                    launch.assert_called_once_with("push")
+
+    def test_no_import_while_night_worker_active(self):
+        with patch.object(cycle,"sport_phase",return_value="live"), patch.object(cycle,"sport_window",return_value=True), patch.object(cycle,"nocturn_worker_active",return_value=True), patch.object(cycle,"launch") as launch:
+            cycle.clock("live",local("2026-12-07",5))
+            launch.assert_not_called()
+    def test_shared_hold_and_verified_restoration(self):
+        hold={"accessHold":True,"holdAt":"2026-12-07T22:28:32+00:00"}
+        old={"accessHold":False,"accessRestoredAt":"2026-12-07T22:22:54+00:00"}
+        new={"accessHold":False,"accessRestoredAt":"2026-12-08T10:00:00+00:00"}
+        with patch.object(cycle.Path,"exists",return_value=True):
+            for first,second,expected in [(old,hold,True),(hold,old,True),(new,hold,False),(hold,new,False),(new,{"accessHold":True},True)]:
+                with patch.object(cycle,"document",side_effect=[first,second]):
+                    self.assertEqual(cycle.he_access_held(),expected)
+    def test_he_lanes_are_serial(self):
+        with patch.object(cycle,"runs",side_effect=[[],[{"status":"in_progress"}]]), patch.object(cycle,"dispatch") as dispatch:
+            cycle.launch("he_data")
+            dispatch.assert_not_called()
+        with patch.object(cycle,"runs",side_effect=[[],[]]), patch.object(cycle,"dispatch") as dispatch:
+            cycle.launch("he")
+            dispatch.assert_called_once()
+    def test_cadence(self):
+        self.assertEqual(cycle.CADENCE["hc"],10)
+        self.assertEqual(cycle.CADENCE["he"],10)
+
+    def test_stale_successor_does_not_block(self):
+        now=local("2026-12-08",20)
+        stale={"id":1,"status":"queued","created_at":local("2026-12-07",20).isoformat()}
+        fresh={"id":2,"status":"queued","created_at":local("2026-12-08",19,58).isoformat()}
+        self.assertFalse(cycle.fresh_successor(stale, "3", now))
+        self.assertTrue(cycle.fresh_successor(fresh, "3", now))
+        self.assertFalse(cycle.fresh_successor(fresh, "2", now))
+
+if __name__ == "__main__":
+    unittest.main()
