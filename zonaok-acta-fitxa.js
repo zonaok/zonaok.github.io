@@ -32,7 +32,7 @@ function heMatchData(id,row,packet){
  }
  for(const p of people.values())sides[p.side].push(p);
  for(const side of Object.values(sides))side.sort((a,b)=>(a.shirtNumber??999)-(b.shirtNumber??999)||a.name.localeCompare(b.name,'ca'));
- if(official){details.periods=Array.isArray(official.periods)?official.periods:[];const total=details.periods.find(p=>String(p.period).toUpperCase()==='TOTAL');const fouls=String(total?.fouls||'').match(/^(\d+)\s*[-:]\s*(\d+)$/);if(fouls)details.fouls={home:Number(fouls[1]),away:Number(fouls[2])};}
+ if(official){const m=official.metadata||{};details.header={competition:m.COMPETICION,season:m.TEMPORADA,venue:m.INSTALACION,town:m.LOCALIDAD,dateTime:m['FECHA - HORA'],round:m.JORNADA,referee1:m['ARBITRO 1'],referee2:m['ARBITRO 2'],assistantReferee:m['ARBITRO AUXILIAR'],timekeeper:m.CRONOMETRADOR,rinkDelegate:m['DELEGADO PISTA'],federationDelegate:m['DELEGADO RFEP'],reportDelegate:m['DELEGADO ACTA'],startTime:m['HORA INICIO']};details.staff={home:[],away:[]};for(const p of (Array.isArray(official.staff)?official.staff:[])){if(details.staff[p.side]&&str(p.name)&&str(p.role))details.staff[p.side].push(p)}details.periods=Array.isArray(official.periods)?official.periods:[];const total=details.periods.find(p=>String(p.period).toUpperCase()==='TOTAL');const fouls=String(total?.fouls||'').match(/^(\d+)\s*[-:]\s*(\d+)$/);if(fouls)details.fouls={home:Number(fouls[1]),away:Number(fouls[2])};}
  return {fixture,sides,details};
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={identity,matchData,heIdentity,heMatchData};return}
