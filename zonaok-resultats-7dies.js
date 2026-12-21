@@ -235,8 +235,7 @@
   let availableCategories=[], selectedCategory=null;
   let onlyMissingActa = false;
   const adminAllowed = () => window.ZonaOKAdminDevice?.allowed() === true;
-  let heActaKeys=new Set();
-  const heActaKey=row=>String(row.leagueId||row.league||'').replace(/^HE:/,'')+'|'+String(row.officialMatchId||row.matchId||'').replace(/^HE:/,'');
+  const hasHEActa=row=>window.ZonaOKFederacions?.hasActa(row)===true;
   const recentActaUrl = row => row.federation==='HE'?'':(window.ZonaOKActaLinks?.savedUrl(row)||window.ZonaOKActes?.url(row,row.leagueId||'live')||'');
   function syncMissingActa(){
     const enabled = adminAllowed() && activePeriod === 'past' && window.ZonaOKFederacions?.mode!=='esp';
@@ -509,7 +508,7 @@
     const liveActa=activePeriod==='live' && (isNacional(row)||heLive);
     const nacionalLeague=norm(row.competition)==='NACIONAL CATALANA MASCULINA'?'4774':norm(row.competition)==='NACIONAL CATALANA FEMENINA'?'4775':'';
     const actaUrl=recentActaUrl(row)||(liveActa&&nacionalLeague?window.ZonaOKActes?.url(row,nacionalLeague)||'':'');
-    const heActa=row.federation==='HE'&&heActaKeys.has(heActaKey(row));
+    const heActa=row.federation==='HE'&&hasHEActa(row);
     if(heLive || heActa || actaUrl || (liveActa&&nacionalLeague)){
       const acta=make('button','zok-recent-acta'+(liveActa?' zok-recent-acta-live':heActa?' zok-recent-acta-he':''),liveActa?'ACTA':'Acta');
       acta.type='button';
@@ -709,7 +708,7 @@
   function openNotificationDetails(row) {
     const withTimeline = row.federation === 'HE' || isNacional(row);
     const hcActa = recentActaUrl(row);
-    const heActa = row.federation === 'HE' && heActaKeys.has(heActaKey(row));
+    const heActa = row.federation === 'HE' && hasHEActa(row);
     if (withTimeline && activePeriod === 'live') {
       const league = matchLeague(row) || (row.federation !== 'HE' ?
         (norm(row.competition) === 'NACIONAL CATALANA MASCULINA' ? '4774' : '4775') : '');
@@ -742,10 +741,10 @@
     pendingLoad=(async()=>{
       try {
         const mode=resultsMode(),onlyHE=mode==='esp';
-        const [data,actes,liveIds,heIndex]=await Promise.all([loadData(preserve),onlyHE?null:optionalJson('zonaok-tots-actes.json'),onlyHE?null:optionalJson('zonaok-live-idp.json'),mode==='cat'?null:window.ZonaOKFederacions?.load('actes-parcials',preserve)]);
-        if(heIndex?.rows)heActaKeys=new Set(heIndex.rows.filter(a=>a.summaryRowCount>0||a.officialValidated===true).map(a=>String(a.leagueId)+'|'+String(a.matchId)));
+        const [data,actes,liveIds]=await Promise.all([loadData(preserve),onlyHE?null:optionalJson('zonaok-tots-actes.json'),onlyHE?null:optionalJson('zonaok-live-idp.json'),mode==='cat'?null:window.ZonaOKFederacions?.load('actes-parcials',true)]);
         // Mateix ordre de conciliació; lectures de xarxa simultànies.
         const combined=mergeLiveIds(enrichActes(data.rows,actes),liveIds);
+        if(mode!=='cat')await window.ZonaOKFederacions?.ensureActes(combined.filter(row=>row.federation==='HE'&&validResult(row)&&finalStatus.test(norm(row.status))),false);
         loadedRows=combined;
         const now=new Date();
         setTeamAliases([...rowsInPeriod(combined,'past',now),...rowsInPeriod(combined,'live',now),...rowsInPeriod(combined,'upcoming',now),...rowsInPeriod(combined,'season',now)], data.agendaRows || []);
