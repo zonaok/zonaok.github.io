@@ -1,0 +1,125 @@
+name: ZonaOK - Mirall temporal i publicació web
+on:
+  push:
+    branches: [main, migracio-20261226]
+    paths:
+      - '.github/workflows/zonaok-parallel-mirror.yml'
+      - 'migration-snapshot/**'
+  schedule:
+    - cron: '4,9,14,19,24,29,34,39,44,49,54,59 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zonaok-parallel-mirror
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.repository == 'zonaok/zonaok.github.io' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/migracio-20261226')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      source: ${{ steps.gate.outputs.source }}
+      build: ${{ steps.gate.outputs.build }}
+    steps:
+      - name: Comprovar versió d'origen i publicació sense llegir federacions
+        id: gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          source="$(git ls-remote https://github.com/carlesjfontanillas-beep/ZonaOK.git refs/heads/main | cut -f1)"
+          [[ "$source" =~ ^[0-9a-f]{40}$ ]]
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          current="$(gh api "repos/$GITHUB_REPOSITORY/contents/migration-snapshot/current.json?ref=$GITHUB_REF_NAME" --jq .content 2>/dev/null | base64 -d | jq -r .sourceCommit || true)"
+          live="$(curl -fsS --max-time 15 "https://zonaok.github.io/migration-version.json?v=$source" | jq -r .sourceCommit || true)"
+          if [[ "$GITHUB_REF_NAME" == main && "$GITHUB_EVENT_NAME" == schedule && "$current" == "$source" && "$live" == "$source" ]]; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "Origen i mirall ja coincideixen."
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v5
+        if: steps.gate.outputs.build == 'true'
+        with:
+          ref: ${{ github.ref_name }}
+          path: mirror
+          fetch-depth: 1
+      - uses: actions/checkout@v5
+        if: steps.gate.outputs.build == 'true'
+        with:
+          repository: carlesjfontanillas-beep/ZonaOK
+          ref: ${{ steps.gate.outputs.source }}
+          path: upstream
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Mirall verificat, només codi i dades publicades
+        if: steps.gate.outputs.build == 'true'
+        working-directory: mirror
+        run: |
+          set -euo pipefail
+          python3 migration-snapshot/mirror.py ../upstream
+          if [[ "$GITHUB_REF_NAME" == main ]] && ! git diff --cached --quiet; then
+            git config user.name "ZonaOK mirror"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "Mirall ZonaOK: $(git -C ../upstream rev-parse --short HEAD)"
+            git push origin HEAD:refs/heads/main
+          fi
+  build:
+    needs: sync
+    if: needs.sync.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
+          path: mirror
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: carlesjfontanillas-beep/ZonaOK
+          ref: ${{ needs.sync.outputs.source }}
+          path: upstream
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Generar i verificar artefacte web
+        run: python3 mirror/migration-snapshot/build.py upstream "$RUNNER_TEMP/zonaok-parallel-pages"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/zonaok-parallel-pages
+          name: zonaok-parallel-${{ github.run_id }}-${{ github.run_attempt }}
+  deploy:
+    needs: [sync, build]
+    if: github.repository == 'zonaok/zonaok.github.io' && github.ref == 'refs/heads/main' && needs.sync.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      actions: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Esperar indexació de l’artefacte Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          name="zonaok-parallel-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          for attempt in $(seq 1 24); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq ".artifacts[] | select(.name == \"$name\" and .expired == false) | .id" | grep -Eq '^[0-9]+$'; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: zonaok-parallel-${{ github.run_id }}-${{ github.run_attempt }}
