@@ -91,6 +91,26 @@ jobs:
           node-version: '24'
       - name: Generar i verificar artefacte web
         run: python3 mirror/migration-snapshot/build.py upstream "$RUNNER_TEMP/zonaok-parallel-pages"
+      - name: Configurar la clau pública restringida de rutes (Geoapify)
+        if: github.ref == 'refs/heads/main'
+        env:
+          ZONAOK_GEOAPIFY_KEY: ${{ secrets.ZONAOK_GEOAPIFY_NEW_DOMAIN_KEY }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, re
+          key = os.environ.get("ZONAOK_GEOAPIFY_KEY", "").strip()
+          # Browser key is public by design; restrict the exact new origin in Geoapify.
+          # The key must never be committed or printed to the Actions log.
+          if not re.fullmatch(r"[A-Za-z0-9_-]{1,200}", key):
+              key = ""
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "zonaok-parallel-pages"
+          (root / "zonaok-planning-config.js").write_text(
+              "window.ZonaOKPlanningConfig=Object.freeze(" + json.dumps({"geoapifyKey":key}, ensure_ascii=True) + ");\n",
+              encoding="utf-8"
+          )
+          print("Geoapify: configuració web generada." if key else "Geoapify: configuració local.")
+          PY
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/zonaok-parallel-pages
