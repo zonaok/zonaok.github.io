@@ -3,7 +3,7 @@
 import argparse,asyncio,json,os,re,sys,time,unicodedata
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
-from urllib.parse import urlparse,parse_qs
+from urllib.parse import urlparse,parse_qs,unquote
 from auto_he_plan import *
 
 ROOT=Path('esp')
@@ -33,9 +33,20 @@ def access_time(value):
         return None
 
 def sync_access(s, other):
-    """Keep the legacy pause flag cleared; record request failures without pausing imports."""
+    """Retire the indefinite legacy pause, but share bounded server-denial cooldowns."""
     s.update(accessHold=False,holdReason=None)
+    deadlines=[access_time(x.get('requestRetryAfter')) for x in (s,other)]
+    active=[t for t in deadlines if t and t>datetime.now(timezone.utc)]
+    if active:s['requestRetryAfter']=max(active).isoformat()
+    else:s.pop('requestRetryAfter',None)
     return s
+
+def record_denial(s, task, failures, now):
+    """Stop the current capture block and preserve work for a later ordinary retry."""
+    task['attempts']=max(0,task['attempts']-1)
+    s['requestFailures']=(s.get('requestFailures',[])+failures)[-100:]
+    s['requestRetryAfter']=(now+timedelta(minutes=30)).isoformat()
+    task['retryAfter']=s['requestRetryAfter']
 
 def peer_state():
     other=ROOT/('auto-estat.json' if DATA_LANE else 'auto-estat-dades.json')
@@ -71,8 +82,43 @@ def league_rows(d,n,lid):return [r for r in d[n]['rows'] if key(r['leagueId'])==
 def clubmap(d,lid):return {norm(r['team']):r for r in league_rows(d,'clubs',lid)}
 def competition(d,lid):return next(r['competition'] for r in d['agenda']['rows'] if key(r['leagueId'])==lid)
 def video_url(r):
+    """Allow only exact, match-specific RFEP video destinations."""
     value=r.get('videoUrl')
-    return value if isinstance(value,str) and re.fullmatch(r'https://www\.okliga\.tv/player/\d+',value) else ''
+    if not isinstance(value,str) or not re.match(r'^https://',value,re.I) or re.search(r'[\s\\]',value):return ''
+    try:
+        u=urlparse(value)
+        if u.scheme!='https' or u.username or u.password or u.port is not None or u.fragment or u.params or not re.fullmatch(r'[A-Za-z0-9.-]+',u.netloc):return ''
+        h,p,q=u.hostname,u.path,u.query
+        if h in ('okliga.tv','www.okliga.tv') and re.fullmatch(r'/player/\d+',p) and not q:
+            return 'https://www.okliga.tv'+p
+        if h=='www.youtube.com' and ((p=='/watch' and re.fullmatch(r'v=[A-Za-z0-9_-]{11}',q)) or (re.fullmatch(r'/live/[A-Za-z0-9_-]{11}',p) and not q)):
+            return 'https://'+h+p+('?' + q if q else '')
+        if q:return ''
+        allowed=(
+            (h=='www.siroko.com' and re.fullmatch(r'/tv/es/video/[a-z0-9-]+',p)) or
+            (h=='tiivii.tv' and re.fullmatch(r'/(?:player/\d+|videodetail/\d+(?:/[a-z0-9-]+)?)',p)) or
+            (h=='laxarxames.cat' and re.fullmatch(r'/movie-details/\d+',p)) or
+            (h=='www.esportplus.tv' and re.fullmatch(r'/stream/\d+',p)) or
+            (h=='sites.google.com' and re.fullmatch(r'/view/chp-tv/player/[^/]+',p) and re.fullmatch(r'[^_\W]+(?:-[^_\W]+)*',unquote(p.rsplit('/',1)[1])))
+        )
+        return 'https://'+h+p if allowed else ''
+    except (ValueError,TypeError):
+        return ''
+
+def unique_new_video(d,r,fixture,incoming):
+    """Do not introduce a video URL reused by distinct fixtures.
+
+    Existing links are preserved, even if source later becomes ambiguous.
+    Compare normalized fixture identities, not names of video providers.
+    """
+    value=video_url(r)
+    if not value:return ''
+    if value==video_url(fixture):return value
+    if sum(video_url(x)==value for x in incoming)>1:return ''
+    fixture_pair=pair(fixture)
+    if any(video_url(x)==value and pair(x)!=fixture_pair
+           for n in ('agenda','resultats','directe') for x in d[n]['rows']):return ''
+    return value
 
 def final_record(r):
     return {**r,'status':'FINAL','scoreUpdatedAt':STAMP,'scoreSource':'RFEP'}
@@ -116,6 +162,11 @@ def append_final(d,r):
         if (old['homeScore'],old['awayScore'])==(r['homeScore'],r['awayScore']) and (not video_url(r) or video_url(old)==video_url(r)):
             archive_unidentified_finals(d,[]);return
     record=final_record(r)
+    if old and (old['homeScore'],old['awayScore'])==(r['homeScore'],r['awayScore']):
+        # Video-only changes must not restart acta and standings work.
+        for field in ('scoreUpdatedAt','finalDetectedAt'):
+            if field in old: record[field]=old[field]
+            else: record.pop(field,None)
     if old and not video_url(record) and video_url(old):record['videoUrl']=video_url(old)
     merge_rows(d,'resultats',[record],match_key)
     archive_unidentified_finals(d,[])
@@ -131,6 +182,7 @@ def merge_live(d,raw):
     known=d['agenda']['rows'];existing=d['resultats']['rows'];out=[];seen=set();eligible=0
     for r in raw['rows']:
         lid=key(r.get('leagueId'))
+        if lid and lid not in LEAGUES:continue  # Never map an explicit unimported league ID by name.
         lids=[lid] if lid in LEAGUES else [l for l in LEAGUES if norm(competition(d,l))==norm(r.get('competition'))]
         if len(lids)!=1:continue
         lid=lids[0]
@@ -149,10 +201,14 @@ def merge_live(d,raw):
         if k in seen:raise ValueError('Duplicate live fixture')
         seen.add(k)
         x=team_fields(d,lid,{**f,'leagueId':lid,'competition':competition(d,lid),'iso':r['iso'],'time':r['time'],'matchId':mid or key(f.get('matchId')),'status':r.get('status') or '','homeScore':None,'awayScore':None,'capturedAt':STAMP})
-        if video_url(r):
-            x['videoUrl']=video_url(r)
-            f['videoUrl']=video_url(r)
+        new_video=unique_new_video(d,r,f,raw['rows'])
+        if new_video:
+            x['videoUrl']=new_video
+            f['videoUrl']=new_video
         if scores(r) and (FINAL.search(x['status']) or ACTIVE.search(x['status'])):x.update(homeScore=r['homeScore'],awayScore=r['awayScore'])
+        elif ACTIVE.search(x['status']):
+            previous_live=next((q for q in d['directe']['rows'] if pair(q)==k and scores(q) and ACTIVE.search(key(q.get('status'))) and not FINAL.search(key(q.get('status')))),None)
+            if previous_live:x.update(homeScore=previous_live['homeScore'],awayScore=previous_live['awayScore'])
         prior=next((q for q in existing if q['leagueId']==lid and x['matchId'] and key(q.get('matchId'))==x['matchId']),None)
         if prior and not FINAL.search(x['status']):x={**x,'homeScore':prior['homeScore'],'awayScore':prior['awayScore'],'status':'FINAL'}
         if FINAL.search(x['status']) and scores(x) and x['matchId'].isdigit():
@@ -268,7 +324,8 @@ def merge_calendar(d,lid,raw,now):
         for field in ('iso','time','officialDate','officialTime','dateProvisional','timeProvisional','scheduleConfirmed','scheduleIssue'):
             if r.get('scheduleConfirmed') or not f.get('scheduleConfirmed'):
                 if field in r:x[field]=r[field]
-        if video_url(r):x['videoUrl']=video_url(r)
+        new_video=unique_new_video(d,r,f,incoming)
+        if new_video:x['videoUrl']=new_video
         if r.get('venue'):x['venue']=r['venue']
         if r.get('round'):x['round']=r['round']
         if r.get('status'):x['status']=r['status']
@@ -538,8 +595,12 @@ def match_cycle_standings_enabled():
     return False
 
 def selected_task(s, d, now):
+    retry=access_time(s.get('requestRetryAfter'))
+    if retry and now<retry:return None
     if DATA_LANE:
         return next_task({**s,'pending':{k:v for k,v in s['pending'].items() if v['kind'] in POSTMATCH_KINDS}})
+    if os.environ.get('ZONAOK_HOURLY_RECOVERY')=='1':
+        return next_task({**s,'pending':{k:v for k,v in s['pending'].items() if v['kind']=='calendar' and v.get('hourlyRecovery')}})
     if os.environ.get('ZONAOK_DIRECTE_ONLY') != '1':
         kinds = set(os.environ.get('ZONAOK_NIGHT_KINDS', '').split(',')) - {''}
         if kinds:
@@ -561,6 +622,14 @@ def gate(mode,restored):
         # Only explicit operator confirmation of restored authorized source access.
         s.update(accessHold=False,holdReason=None,accessRestoredAt=STAMP)
     now = datetime.now(timezone.utc)
+    if os.environ.get('ZONAOK_HE_NIGHTLY_ONCE')=='1':
+        day=now.astimezone(MADRID).date().isoformat()
+        if s.get('nightAgendaAttemptDay')==day:
+            print('HE: repàs nocturn ja intentat; cap segona lectura',flush=True)
+            if os.environ.get('GITHUB_OUTPUT'):
+                with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('run=false\n')
+            return
+        s['nightAgendaAttemptDay']=day
     reuse_postmatch(d,s,peer_state())
     if DATA_LANE:
         if mode!='postmatch' or restored:raise ValueError('Invalid post-match lane request')
@@ -585,15 +654,20 @@ async def run():
     if not selected_task(s,d,datetime.now(timezone.utc)):return
     start=time.monotonic();processed=0
     max_tasks,budget=block_limits(d,s,datetime.now(timezone.utc),os.environ.get('ZONAOK_DIRECTE_ONLY')=='1')
+    nightly=os.environ.get('ZONAOK_HE_NIGHTLY_ONCE')=='1'
+    if nightly:max_tasks,budget=len(ACTIVE_REGULAR),850
+    attempted=set()
     print(json.dumps({'blockMaxTasks':max_tasks,'blockBudgetSeconds':budget,'captureTimeouts':{k:capture_timeout(s,k) for k in CAPTURE_LIMITS}},ensure_ascii=False),flush=True)
     async with async_playwright() as pw:
         browser=await asyncio.wait_for(pw.webkit.launch(headless=True),timeout=30)
         try:
             capture.ctx=await browser.new_context(locale='es-ES',timezone_id='Europe/Madrid',viewport={'width':1360,'height':980})
             while processed<max_tasks and time.monotonic()-start<budget:
-                t=selected_task(s,d,datetime.now(timezone.utc))
+                eligible={**s,'pending':{k:v for k,v in s['pending'].items() if k not in attempted}} if nightly else s
+                t=selected_task(eligible,d,datetime.now(timezone.utc))
                 if not t:break
                 k,task=t
+                if nightly:attempted.add(k)
                 task['attempts']+=1;s['lastRunAt']=STAMP;s['inFlight']=k;write('auto-estat',s)
                 before=copy.deepcopy(d);work=copy.deepcopy(d);st=copy.deepcopy(s)
                 capture_start=time.monotonic();limit=capture_timeout(s,task['kind'])
@@ -620,10 +694,9 @@ async def run():
                     print('Task pending:',k,type(e).__name__,str(e)[:160],'durationSeconds:',round(time.monotonic()-capture_start,2),'timeoutSeconds:',limit,flush=True)
                     if isinstance(e,TimeoutError):s.setdefault('captureDurations',{}).pop(task['kind'],None)
                     if pilot.blocked:
-                        # Keep request failures visible without pausing other queued work.
-                        task['attempts']=max(0,task['attempts']-1)
-                        s['requestFailures']=(s.get('requestFailures',[])+pilot.blocked)[-100:]
-                        print('::warning::Resposta RFEP denegada; es manté la cua i continuen les altres tasques',flush=True)
+                        record_denial(s,task,pilot.blocked,datetime.now(timezone.utc))
+                        print('::warning::Resposta RFEP denegada; cua conservada, reintent ordinari ajornat 30 minuts',flush=True)
+                        break
                     elif isinstance(e,StandingsNotReady):
                         task.update(attempts=0,retryAfter=(datetime.now(timezone.utc)+timedelta(minutes=3)).isoformat())
                         print('::warning::Classificacio pendent de la federacio; es conserva la cua',flush=True)

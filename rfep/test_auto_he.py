@@ -9,19 +9,20 @@ def packet(rows):return {'source':'RFEP','rows':rows}
 d={n:packet([]) for n in ('agenda','resultats','directe','actes','incidencies','clubs','plantilles','jugadors-parcial','estadistiques')}
 d['agenda']=packet([f]+[{**f,'leagueId':lid,'competition':'League '+lid,'iso':'2026-12-20'} for lid in LEAGUES if lid!='3568'])
 d['clubs']=packet([{'leagueId':'3568','team':'TEAM A','teamId':'1','shortTeam':'AA'},{'leagueId':'3568','team':'TEAM B','teamId':'2','shortTeam':'BB'}])
-assert active_window(f,now)
-assert not active_window(f,now-timedelta(minutes=1))
+assert not active_window(f,now)
+assert not active_window(f,now+timedelta(minutes=14))
+assert active_window(f,now+timedelta(minutes=15))
 assert active_window(f,now+timedelta(minutes=209))
 assert not active_window(f,now+timedelta(minutes=210))
 assert not active_window({**f,'scheduleConfirmed':False},now)
 s=new_state({'deniedResponses':[{'status':403}]})
-plan('directe',d,s,now)
+plan('directe',d,s,now+timedelta(minutes=15))
 assert len(s['pending'])==1 and next_task(s) is None
 s['accessHold']=False
 assert next_task(s)[0]=='live:all'
-plan('agenda',d,s,now)
+plan('agenda',d,s,now+timedelta(minutes=15))
 assert len(s['pending'])==1+len(ACTIVE_LEAGUES) and next_task(s)[0]=='live:all'
-plan('agenda',d,s,now)
+plan('agenda',d,s,now+timedelta(minutes=15))
 assert len(s['pending'])==1+len(ACTIVE_LEAGUES)
 # Recover a late official ID only for a unique exact live fixture.
 from auto_he import apply_verified_live_id
@@ -65,6 +66,8 @@ merge_live(d,{'rows':[r],'errors':[]})
 assert not d['resultats']['rows'] and d['directe']['rows'][0]['homeScore'] is None
 merge_live(d,{'rows':[{**r,'status':'EN JOC','homeScore':2,'awayScore':1}],'errors':[]})
 assert not d['resultats']['rows'] and d['directe']['rows'][0]['homeScore']==2
+merge_live(d,{'rows':[{**r,'status':'EN JOC','homeScore':None,'awayScore':None}],'errors':[]})
+assert d['directe']['rows'][0]['homeScore']==2 and d['directe']['rows'][0]['awayScore']==1
 merge_live(d,{'rows':[{**r,'status':'FINAL','homeScore':4,'awayScore':2}],'errors':[]})
 assert len(d['resultats']['rows'])==1 and d['resultats']['rows'][0]['matchId']=='12345'
 assert d['agenda']['rows'][0]['matchId']==''
@@ -87,13 +90,13 @@ s=new_state({});s['failed']=[{'task':'stats:3592','error':'partial','at':(now-ti
 s['statsFingerprints']={l:fingerprint([r for r in d['resultats']['rows'] if r['leagueId']==l]) for l in LEAGUES}
 s['statsMissingColumns']={'3575':['RJ']}
 plan('jugadors',d,s,now)
-assert 'stats:3592' in s['pending'] and 'stats:3575' in s['pending'] and 'acta:3568:12345' not in s['pending']
+assert 'stats:3592' not in s['pending'] and 'stats:3575' in s['pending'] and 'acta:3568:12345' not in s['pending']
 s=new_state({});s['failed']=[{'task':'stats:3593','error':'old schema','at':now.isoformat()}]
-plan('retry-stats',d,s,now);assert list(s['pending'])==['stats:3593']
+plan('retry-stats',d,s,now);assert not s['pending']
 tick_now=datetime(2026,12,5,16,30,tzinfo=MADRID)
 s=new_state({});plan('tick',d,s,tick_now)
 assert s['completedSlots']=={'jugadors':'2026-12-05','actes':'2026-12-05','classificacions':'2026-12-05','agenda':'2026-12-05'}
-assert 'stats:3592' in s['pending'] and 'calendar:3568' in s['pending']
+assert 'stats:3592' not in s['pending'] and 'calendar:3568' in s['pending']
 s['pending'].clear();s['livePollAt']=tick_now.isoformat();plan('tick',d,s,tick_now+timedelta(minutes=1));assert not s['pending']
 s=new_state({'deniedResponses':[{'status':403}]});plan('tick',d,s,tick_now);assert not s['pending'] and not s['completedSlots']
 print('HE: finestres, prioritats, denegació, deduplicació, marcadors, calendari, recuperació i planificador de reserva validats offline.')
@@ -131,13 +134,13 @@ print('HE: recuperació LIVE fora de franja i acumulació d’incidències verif
 
 # Historical competitions are retained but never scheduled or merged from live.
 paused=copy.deepcopy(d)
-pr={**f,'leagueId':'3571','matchId':'98765','status':'LIVE','homeScore':1,'awayScore':0}
+pr={**f,'leagueId':'3592','matchId':'98765','status':'LIVE','homeScore':1,'awayScore':0}
 paused['agenda']=packet([pr]);paused['directe']=packet([pr]);paused['resultats']=packet([])
-s=new_state({});s['pending']['stats:3571']={'kind':'stats','id':'3571','attempts':0,'queuedAt':now.isoformat()}
+s=new_state({});s['pending']['stats:3592']={'kind':'stats','id':'3592','attempts':0,'queuedAt':now.isoformat()}
 plan('directe',paused,s,now);assert not s['pending']
 plan('cycle',paused,s,now);assert all(task_enabled(x['kind'],x['id']) for x in s['pending'].values())
 before=copy.deepcopy(paused);merge_live(paused,{'rows':[{**pr,'status':'FINAL','homeScore':3}],'errors':[]});assert paused==before
-print('HE: competicions 3571, 3572 i 3573 congelades; historial conservat.')
+print('HE: Quatre lligues visibles; altres competicions congelades, historial conservat.')
 
 # Adaptive budgets and capture limits are conservative and bounded.
 s=new_state({})
@@ -191,3 +194,18 @@ assert len(union_events([play],[{**same,'period':'P1'}]))==2
 card={**play,'event':'card','score':'','cardType':'blue'}
 assert len(union_events([card],[{**card,'eventId':'red-id','cardType':'red'}]))==2
 print('HE: relectura Live/Acta sense duplicats i jugades simultànies preservades.')
+
+# 26/12: four visible HE leagues, other imported historical records retained.
+assert set(ACTIVE_LEAGUES)=={'3568','3569','3574','3575'}
+assert all(task_enabled('calendar', lid) for lid in ACTIVE_REGULAR)
+assert not any(task_enabled('calendar', lid) for lid in ('3571','3572','3573','3592','3593','9999'))
+assert not scheduled_match_window([],now)
+assert not scheduled_match_window([{**f,'leagueId':'3592'}],now+timedelta(hours=1))
+assert not scheduled_match_window([f],now)
+assert scheduled_match_window([f],now+timedelta(minutes=30))
+assert scheduled_match_window([f],now+timedelta(hours=2,minutes=30))
+assert not scheduled_match_window([f],now+timedelta(hours=2,minutes=45))
+assert not scheduled_match_window([{**f,'leagueId':'3571'}],now+timedelta(minutes=30))
+late_evening={**f,'time':'22:30'}
+assert scheduled_match_window([late_evening],datetime(2026,12,6,0,30,tzinfo=MADRID))
+assert not scheduled_match_window([late_evening],datetime(2026,12,6,1,0,tzinfo=MADRID))

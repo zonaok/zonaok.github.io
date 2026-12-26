@@ -1,12 +1,9 @@
 name: "ZonaOK - HE Dades"
 on:
-  push:
+  workflow_run:
+    workflows: ["ZonaOK - HE Import Live"]
+    types: [completed]
     branches: [main]
-    paths:
-      - '.github/workflows/zonaok-he-data.yml'
-      - 'rfep/estadistiques_rfep.py'
-      - 'rfep/auto_he_plan.py'
-      - 'rfep/auto_he.py'
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,12 +11,33 @@ concurrency:
   group: zonaok-import-he
   cancel-in-progress: false
 jobs:
+  pausa_nadal:
+    name: Comprovar pausa temporal d'importacions
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.termini.outputs.run }}
+    steps:
+      - name: Reactivació automàtica 28/12/2026 a les 00:00 (Europe/Madrid)
+        id: termini
+        shell: bash
+        run: |
+          if (( $(date -u +%s) >= $(date -u -d '2026-12-27 23:00:00 UTC' +%s) )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Importacions en pausa fins al 28/12/2026 a les 00:00 Europe/Madrid."
+          fi
   dades:
+    needs: pausa_nadal
+    if: ${{ needs.pausa_nadal.outputs.run == 'true' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'schedule' && github.event.workflow_run.head_repository.full_name == github.repository)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 7
     env:
       PYTHONPATH: scripts:rfep
       ZONAOK_HE_DATA_LANE: "1"
+      ZONAOK_HE_SCHEDULED_POSTMATCH: ${{ github.event_name == 'workflow_run' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -35,7 +53,13 @@ jobs:
           python rfep/test_he_data_lane.py
       - name: Planificar només actes i dades de finals recents
         id: gate
-        run: python rfep/auto_he.py gate --mode postmatch
+        run: |
+          set -euo pipefail
+          if [[ "${{ github.event_name }}" == workflow_run ]] && ! PYTHONPATH=rfep python -c 'from datetime import datetime,timezone; from auto_he import read; from auto_he_plan import scheduled_match_window,recent_postmatch; import sys; now=datetime.now(timezone.utc); sys.exit(0 if scheduled_match_window(read("agenda")["rows"],now) or any(recent_postmatch(r,now) for r in read("resultats")["rows"]) else 1)'; then
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python rfep/auto_he.py gate --mode postmatch
       - name: Instal·lar lector WebKit
         if: steps.gate.outputs.run == 'true'
         run: |
@@ -50,10 +74,10 @@ jobs:
           if [[ "$rc" != 0 && "$rc" != 124 && "$rc" != 137 ]]; then exit "$rc"; fi
           python rfep/auto_he.py validate
       - name: Reutilitzar actes i reconstruir fitxes localment (sense RFEP)
-        if: steps.gate.outcome == 'success' && !cancelled()
+        if: steps.gate.outputs.run == 'true' && !cancelled()
         run: python rfep/reconstruir_fitxes_he.py esp
       - name: Conservar cua i publicar només dades postpartit
-        if: steps.gate.outcome == 'success' && !cancelled()
+        if: steps.gate.outputs.run == 'true' && !cancelled()
         run: |
           set -euo pipefail
           python rfep/auto_he.py decision
@@ -62,6 +86,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- esp/auto-estat-dades.json esp/actes.json esp/actes-parcials.json esp/incidencies.json esp/classificacions.json esp/clubs.json esp/plantilles.json esp/jugadors-parcial.json esp/estadistiques.json esp/fitxes-calculades.json esp/estadistiques-calculades.json esp/fitxes-calculades-estat.json
+          python3 scripts/zonaok_skip_timestamp_only.py
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'HE Dades: publish validated post-match data and queue'
           for attempt in 1 2 3 4; do

@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="ca"><head><script>if(new URLSearchParams(location.search).has('golejadors')||new URLSearchParams(location.search).get('playerFrame')==='1')document.documentElement.classList.add('zok-scorers-frame');</script><link rel="stylesheet" href="zonaok-pronostic.css?v=20261129-finestres-iguals2"><script src="zonaok-pronostic.js?v=20261210-canonical-hc1"></script><script src="zonaok-admin-device.js?v=20261126-admin-device1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061d33"><title>Jugadors · ZonaOK</title><link rel="stylesheet" href="style.css?v=20261118-season"><link rel="stylesheet" href="jugadors.css?v=20261205-cercador-ample1"><script defer src="jugadors-dades-prova.js?v=20261125-cerca-nav2"></script><script defer src="jugadors-data.js?v=20261202-hc-he-filtres3"></script><script src="zonaok-acta-links.js?v=20261125-acta1"></script><script defer src="zonaok-player-totals.js?v=20261128-pj-actes1"></script><script defer src="zonaok-ranking.js?v=20261210-pronostic-he3"></script><script defer src="jugadors.js?v=20261210-he-pronostic-jugador1"></script><script src="zonaok-nav-shared.js?v=20261210-inicials-alineades1"></script><script defer src="jugadors-nav.js?v=20261209-icones-directes4"></script><script defer src="zonaok-gestos.js?v=20261125-relectura1"></script><link rel="stylesheet" href="zonaok-nav-shared.css?v=20261126-nav-fit5"><link rel="stylesheet" href="zonaok-push-header.css?v=20261125-push6-page">
-<link rel="stylesheet" href="zonaok-disseny.css?v=20261210-espai-7px1">
-<script defer src="zonaok-disseny.js?v=20261210-nav-lletres2"></script><script defer src="zonaok-equips.js?v=20261210-escut-hoquei22"></script><script src="zonaok-federacions.js?v=20261206-he-scope1"></script><script defer src="zonaok-rfep-preview.js?v=20261210-fitxa-he2"></script>
-<link rel="stylesheet" href="zonaok-acta-fitxa.css?v=20261129-finestres-iguals2"><script defer src="zonaok-acta-fitxa.js?v=20261206-he-scope1"></script>
+<html lang="ca"><head><script defer src="zonaok-routes.js?v=20261226-routes2"></script><script>window.ZonaOKPlayersLazy=true;</script><script>if(new URLSearchParams(location.search).has('golejadors')||new URLSearchParams(location.search).get('playerFrame')==='1')document.documentElement.classList.add('zok-scorers-frame');if(new URLSearchParams(location.search).get('inlineFavorite')==='1')document.documentElement.classList.add('zok-favorite-frame');</script><link rel="stylesheet" href="zonaok-pronostic.css?v=20261129-finestres-iguals2"><script src="zonaok-pronostic.js?v=20261223-simulador-info1"></script><script src="zonaok-admin-device.js?v=20261126-admin-device1"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#061d33"><title>Jugadors · ZonaOK</title><link rel="stylesheet" href="style.css?v=20261222-capcaleres-40-30-18"><link rel="stylesheet" href="jugadors.css?v=20261223-icona-foto1"><script defer src="jugadors-dades-prova.js?v=20261125-cerca-nav2"></script><script defer src="jugadors-data.js?v=20261216-jugadors-blocs2"></script><script src="zonaok-acta-links.js?v=20261125-acta1"></script><script defer src="zonaok-player-totals.js?v=20261216-actes-fitxes1"></script><script defer src="zonaok-ranking.js?v=20261225-circulars08-09"></script><script defer src="zonaok-ws-jugadors.js?v=20261221-ok3x3-1"></script><link rel="stylesheet" href="zonaok-amistosos.css?v=20261221-franges-torneig3"><script defer src="zonaok-amistosos.js?v=20261226-origin2"></script><script defer src="zonaok-photo-editor.js?v=20261221-fotos-zonaok1"></script><script defer src="jugadors.js?v=20261223-golejadors-nom1"></script><script src="zonaok-nav-shared.js?v=20261224-dock-home1"></script><script defer src="jugadors-nav.js?v=20261216-favorits-rapids1"></script><script defer src="zonaok-swipe-back.js?v=20261223-gest-setmanes2"></script><script defer src="zonaok-gestos.js?v=20261125-relectura1"></script><link rel="stylesheet" href="zonaok-nav-shared.css?v=20261126-nav-fit5"><link rel="stylesheet" href="zonaok-push-header.css?v=20261125-push6-page">
+<link rel="stylesheet" href="zonaok-disseny.css?v=20261224-header8">
+<script defer src="zonaok-disseny.js?v=20261214-botonera-estable1"></script><script defer src="zonaok-equips.js?v=20261224-quick6"></script><script src="zonaok-federacions.js?v=20261226-routes1"></script><script defer src="zonaok-rfep-preview.js?v=20261216-jugadors-blocs2"></script>
+<link rel="stylesheet" href="zonaok-acta-fitxa.css?v=20261223-capcalera-unificada1"><script defer src="zonaok-porters.js?v=20261219-porters-local4"></script><script defer src="zonaok-acta-fitxa.js?v=20261222-capcaleres-benvinguda-focus"></script>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -35,25 +35,191 @@ html.zok-scorers-frame body main.app > .mast,html.zok-scorers-frame body nav.bot
 html.zok-scorers-frame body main.app.zok-jp-app{width:100%;max-width:none;margin:0!important;padding:8px 10px 12px!important;box-sizing:border-box;min-height:0}
 html.zok-scorers-frame body main.app #jp-profile-panel{margin:0!important;padding:0!important;border:0;background:transparent;box-shadow:none}
 html.zok-scorers-frame .zok-jp-rank-wrap{box-sizing:border-box;margin-top:8px}
+html.zok-favorite-frame,html.zok-favorite-frame body{background:transparent!important}
+html.zok-scorers-frame.zok-favorite-frame body main.app.zok-jp-app{padding:0 0 7px!important;background:transparent!important}
+
 html.zok-scorers-frame .zok-jp-rank-current{background:#5b4b28!important;outline:2px solid #fbc252;outline-offset:-2px}
 html.zok-scorers-frame .zok-jp-rank-current td,html.zok-scorers-frame .zok-jp-rank-current button{color:#ffe0a0!important;font-weight:800}
 html.zok-scorers-frame .zok-jp-scorer-jump{display:block;width:100%;border:1px solid #fbc252;background:#493c24;color:#ffdc91;border-radius:9px;padding:8px;font:inherit;font-weight:750;text-align:left;overflow-wrap:anywhere}
-</style><style id="zok-unified-filter-typography">body main.app .zok-jp-filters input[type="search"],body main.app #jp-search{font-family:inherit!important;font-size:16px!important;font-weight:400!important;letter-spacing:0!important;color:#edf6ff!important}body main.app .zok-jp-filters input[type="search"]::placeholder,body main.app #jp-search::placeholder{font-weight:400!important;font-size:inherit!important;color:#b6d2e5!important;opacity:1!important}</style></head>
+</style><style id="zok-unified-filter-typography">body main.app .zok-jp-filters input[type="search"],body main.app #jp-search{font-family:inherit!important;font-size:16px!important;font-weight:400!important;letter-spacing:0!important;color:#edf6ff!important}body main.app .zok-jp-filters input[type="search"]::placeholder,body main.app #jp-search::placeholder{font-weight:400!important;font-size:inherit!important;color:#b6d2e5!important;opacity:1!important}</style><style>.zok-fed-label[data-zok-federation="WS"]{background:#42c9a5!important;color:#10283c!important}.zok-fed-switch button[data-federation="ws"][aria-pressed="true"]{background:#42c9a5!important;color:#10283c!important}</style><link rel="stylesheet" href="zonaok-profile.css?v=20261226-menu-slots1">
+<link rel="stylesheet" href="zonaok-menu-news.css?v=20261224-news1">
+<script defer src="zonaok-menu-news.js?v=20261226-badges1"></script>
+<script src="zonaok-contact.js?v=20261224-contact-reply1" defer></script>
+<script src="zonaok-profile.js?v=20261226-routes1" defer></script>
+<style>
+.zok-jp-keeper-ranking .zok-jp-player-rank-table{table-layout:fixed}
+.zok-jp-keeper-ranking th:first-child{width:3em}
+.zok-jp-keeper-ranking th:nth-child(n+3){width:4em;white-space:normal}
+.zok-jp-keeper-ranking td:last-child{white-space:normal;text-align:right;font-weight:750}
+.zok-jp-keeper-ranking .zok-jp-rank-name{min-width:0;width:auto;white-space:normal}
+.zok-jp-keeper-ranking .zok-jp-rank-player,.zok-jp-keeper-ranking .zok-jp-rank-player-name,.zok-jp-keeper-ranking .zok-jp-rank-club{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+</style><style>
+.zok-jp-keeper-summary{display:grid;gap:12px}
+.zok-jp-keeper-summary section{margin:0;padding:8px;border:1px solid #365573;border-radius:12px}
+.zok-jp-keeper-summary section h3{margin:0 0 7px;font-size:1rem}
+.zok-jp-keeper-summary .zok-jp-keeper-personal{border-color:#b99142;background:#152b3e}
+.zok-jp-keeper-summary .zok-jp-keeper-team{border-color:#4b88b4;background:#112c45}
+.zok-jp-keeper-team h3,.zok-jp-keeper-team .zok-jp-stat b{color:#9ed6fa}
+.zok-jp-keeper-summary .zok-jp-keeper-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:7px 0 0}
+.zok-jp-keeper-cards .zok-jp-stat{min-width:0}
+.zok-jp-keeper-team .zok-jp-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.zok-jp-keeper-team .zok-jp-keeper-wide,.zok-jp-keeper-personal .zok-jp-keeper-wide{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;min-height:0}
+.zok-jp-keeper-personal .zok-jp-personal-clean{margin-top:7px}
+.zok-jp-keeper-team .zok-jp-keeper-rates{margin:7px 0 0}
+.zok-jp-keeper-summary .zok-jp-keeper-friendlies[hidden]{display:none}
+</style><style id="zok-jp-compact-info">
+html body main.app #jp-search-panel :is(#jp-unified-status,#jp-count):empty{display:none!important}
+html body main.app #jp-search-panel .zok-jp-order-controls{margin-left:auto}
+html body main.app #jp-search-panel.zok-filters-collapsed>.section-head{margin-bottom:7px!important}
+</style><style id="zok-jp-dorsal">
+#jp-search-panel .zok-jp-shirt-number{display:inline-grid;place-items:center;vertical-align:middle;box-sizing:border-box;min-width:23px;height:23px;padding:0 3px;border:1px solid #fbc252;border-radius:50%;color:#fbc252;font-size:12px;line-height:1;font-weight:850;font-variant-numeric:tabular-nums;margin-right:6px;white-space:nowrap}
+</style><style id="zok-jp-compact-profile">
+html:not(.zok-scorers-frame) body main.app.zok-jp-app > #jp-profile-panel{margin-top:0!important}
+html body main.app #jp-profile:has(>.zok-jp-compact-profile-head){display:flex;flex-direction:column;gap:7px;min-width:0}
+html body main.app #jp-profile:has(>.zok-jp-compact-profile-head)>*{margin-block:0!important}
+html body main.app #jp-profile>.zok-jp-compact-profile-head{
+ box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:space-between!important;
+ height:40px!important;min-height:40px!important;max-height:40px!important;width:100%;margin:0!important;
+ padding:4px 11px!important;gap:7px!important;background:#0a2335;border-bottom:1px solid #6396b665;
+}
+html body main.app #jp-profile .zok-jp-compact-profile-name{
+ display:flex!important;align-items:center;gap:4px;flex:1;min-width:0;
+ margin:0!important;font-size:clamp(14px,4vw,17px)!important;
+ font-weight:750!important;line-height:1.04!important;letter-spacing:0!important;
+ text-transform:uppercase!important;color:#fbc252!important;
+}
+html body main.app #jp-profile .zok-jp-profile-name-text{
+ min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;line-height:1.1;
+}
+html body main.app #jp-profile .zok-jp-compact-profile-name>.zok-fed-label{
+ flex:none;float:none!important;font-size:10px!important;line-height:1!important;margin:0!important;padding:3px 4px!important;
+}
+html body main.app #jp-profile .zok-jp-profile-head-actions,
+html body main.app #jp-profile .zok-jp-profile-head-actions>.zok-jp-profile-back{
+ display:flex;flex:none;align-items:center;gap:4px;flex-wrap:nowrap;
+}
+html body main.app #jp-profile .zok-jp-profile-head-actions button{
+ display:grid!important;place-items:center;box-sizing:border-box!important;flex:0 0 30px;
+ width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;
+ margin:0!important;padding:0!important;line-height:1!important;border:1px solid #fbc25288!important;
+ border-radius:8px!important;background:transparent!important;color:#fbc252!important;cursor:pointer;
+}
+html body main.app #jp-profile .zok-jp-profile-head-actions .zok-jp-star{border-color:transparent!important;font-size:22px!important;}
+html body main.app #jp-profile .zok-jp-profile-head-actions button svg{width:18px;height:18px;display:block;}
+html body main.app #jp-profile .zok-jp-profile-disclosure[aria-expanded=false] svg{transform:rotate(180deg)}
+html body main.app #jp-profile .zok-jp-profile-head-actions button:focus-visible{outline:2px solid #fbc252;outline-offset:2px}
+html body main.app #jp-profile .zok-jp-profile-details:not([hidden]){display:flex;flex-direction:column;gap:7px;min-width:0}
+html body main.app #jp-profile .zok-jp-profile-details>*{margin:0!important}
+html body main.app #jp-profile .zok-jp-profile-details .zok-jp-hero{margin:0!important;padding:0!important;gap:7px!important}
+html body main.app #jp-profile .zok-jp-profile-details .zok-jp-hero>div:last-child{display:flex;flex-direction:column;gap:7px}
+html body main.app #jp-profile .zok-jp-profile-details .zok-jp-hero p{margin:0!important}
+html body main.app #jp-profile .zok-jp-profile-details .zok-jp-avatar.big{width:clamp(84px,26vw,112px);height:clamp(84px,26vw,112px)}
+html body main.app #jp-profile :is(.zok-jp-profile-membership,.zok-jp-ranking-filter){margin:0!important;padding:0!important}
+html body main.app #jp-profile :is(.zok-jp-profile-membership select,.zok-jp-ranking-filter select,.zok-jp-federated-content>select){
+ appearance:none!important;-webkit-appearance:none!important;
+ min-height:36px!important;height:36px!important;margin:0!important;padding:5px 28px 5px 10px!important;
+ border:1px solid #7597b0!important;border-radius:8px!important;background-color:#173a57!important;color:#edf6ff!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fbc252' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+ background-position:right 7px center!important;background-repeat:no-repeat!important;background-size:18px 18px!important;
+ font-size:clamp(13px,3.8vw,16px)!important;
+}
+html body main.app #jp-profile .zok-jp-profile-tabs{grid-template-columns:repeat(3,minmax(0,.9fr)) minmax(0,1.8fr) minmax(0,1.18fr);gap:4px;}
+html body main.app #jp-profile .zok-jp-profile-tabs button{font-size:clamp(10px,2.7vw,13px)!important;padding:7px 1px!important;white-space:nowrap;line-height:1.15;min-height:36px!important}
+html body main.app #jp-profile .zok-jp-standing-group{display:flex;flex-direction:column;gap:7px;min-width:0}
+html body main.app #jp-profile .zok-jp-standing-group>*{margin-block:0!important}
+html body main.app #jp-profile .zok-jp-keeper-ranking .zok-jp-rank-wrap{margin-block:0!important}
+html body main.app #jp-profile .zok-jp-federated-content{display:flex;flex-direction:column;gap:7px;margin:0!important;min-width:0}
+html body main.app #jp-profile .zok-jp-federated-content>*{margin-block:0!important}
+html body main.app #jp-profile .zok-jp-keeper-ranking{display:flex;flex-direction:column;gap:7px;margin:0!important}
+html body main.app #jp-profile .zok-jp-keeper-ranking>*{margin-block:0!important}
+html body main.app #jp-profile-panel:not([hidden])~.footer{display:none!important}
+@media(max-width:350px){html body main.app #jp-profile>.zok-jp-compact-profile-head{padding-inline:7px!important;gap:4px!important}html body main.app #jp-profile .zok-jp-profile-head-actions,html body main.app #jp-profile .zok-jp-profile-head-actions>.zok-jp-profile-back{gap:2px}}
+</style><link rel="stylesheet" href="zonaok-capcalera.css?v=20261223-barra50">
+<style id="zok-scorers-and-profile-layout">
+/* Golejadors: mateix cos tipogràfic que la classificació, amb 7px de separació. */
+html body main.app #jp-profile.zok-jp-embedded-scorers{display:flex;flex-direction:column;gap:7px;min-width:0}
+html body main.app #jp-profile.zok-jp-embedded-scorers>*{margin:0!important}
+html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-table{font-size:clamp(12px,3.7vw,16px);line-height:1.25}
+html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-table th{font-size:clamp(12px,3.3vw,15px);padding:8px 4px}
+html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-table td{font-size:clamp(12px,3.7vw,16px);color:inherit;padding:8px 4px;vertical-align:middle}
+html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-table td:nth-child(3){min-width:0}
+html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-table :is(th,td):nth-child(n+3){text-align:center;white-space:nowrap;overflow-wrap:normal}
+html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-player-rank-table .zok-jp-rank-name{min-width:120px;white-space:normal;overflow-wrap:normal}
+html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-player,html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-player-name{font-size:inherit;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+html body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-club{font-size:clamp(13px,3.6vw,15px);white-space:normal;overflow-wrap:anywhere;line-height:1.25;margin-top:3px}
+/* Golejadors de favorit: categoria i accés al jugador en una mateixa línia. */
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers>.zok-jp-scorer-inline-heading{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0}
+html.zok-favorite-frame body main.app #jp-profile .zok-jp-scorer-inline-heading>h2{font-size:18px!important;line-height:1.2;flex:0 1 auto;min-width:0;margin:0!important;overflow-wrap:normal}
+html.zok-favorite-frame body main.app #jp-profile .zok-jp-scorer-inline-heading>.zok-jp-scorer-jump{display:flex;align-items:center;justify-content:flex-end;gap:4px;box-sizing:border-box;min-width:0;flex:1 1 auto;width:auto!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;color:#fff;text-align:right;font-size:18px!important;line-height:1.2;cursor:pointer}
+html.zok-favorite-frame body main.app #jp-profile .zok-jp-scorer-name{color:#fff;font-size:inherit;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+html.zok-favorite-frame body main.app #jp-profile :is(.zok-jp-scorer-star,.zok-jp-scorer-place){color:#fbc252;white-space:nowrap;flex:none;font-size:inherit}
+html.zok-favorite-frame body main.app #jp-profile .zok-jp-scorer-jump:focus-visible{outline:2px solid #fbc252;outline-offset:3px}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-rank-wrap{box-sizing:border-box;min-width:0;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table{table-layout:fixed;width:100%;min-width:0;font-size:clamp(16px,4.4vw,18px);border:0;border-radius:0;background:#102e47}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table th{background:#28516b!important}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td){box-sizing:border-box;padding:7px 3px;font-size:clamp(16px,4.4vw,18px);line-height:1.25}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(1){width:clamp(35px,10vw,45px);white-space:nowrap}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(2){width:auto;min-width:0!important;white-space:normal;overflow-wrap:anywhere;font-size:clamp(14px,3.9vw,16px)}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(3){width:clamp(43px,12vw,60px)}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(4){width:clamp(36px,10vw,48px)}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(5){width:clamp(64px,18vw,82px)}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table .zok-jp-rank-player{font-size:inherit;line-height:1.25}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table .zok-jp-rank-club{font-size:clamp(14px,3.8vw,15px);line-height:1.25}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers>.zok-jp-note{font-size:14px;line-height:1.3}
+/* Golejadors: una jerarquia llegible, sense subratllats, amb totes les xifres actives. */
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table th{font-size:18px!important;line-height:1.14;white-space:normal;overflow-wrap:normal}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(1){width:40px}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(3){width:44px}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(4){width:37px}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):nth-child(5){width:65px}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table .zok-jp-rank-player,
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table .zok-jp-rank-player-name{font-size:var(--zok-scorer-name-size,17px)!important;text-decoration:none!important;line-height:1.18;box-sizing:border-box;display:block;width:100%;max-width:100%;min-width:0;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal!important;word-break:normal}
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table .zok-jp-rank-club{font-size:14px!important;line-height:1.25;display:block;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+html.zok-favorite-frame body main.app #jp-profile.zok-jp-embedded-scorers .zok-jp-inline-scorer-table :is(th,td):not(:nth-child(2)){padding-inline:2px;white-space:nowrap;overflow-wrap:normal}
+
+/* Perfil: controls al mateix bloc que les dades, no una fila addicional. */
+html body main.app #jp-profile .zok-jp-profile-details .zok-jp-hero>.zok-jp-profile-info{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-auto-rows:auto;gap:7px;align-items:center;justify-items:stretch;min-width:0;text-align:left!important}
+html body main.app #jp-profile .zok-jp-profile-info>p{grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+html body main.app #jp-profile .zok-jp-profile-info>p:nth-of-type(-n+2){grid-column:1}
+html body main.app #jp-profile .zok-jp-profile-info>p:first-of-type{grid-row:1;min-height:34px;align-self:start;display:flex;align-items:center}
+html body main.app #jp-profile .zok-jp-profile-info>p:nth-of-type(2){grid-row:2}
+html body main.app #jp-profile .zok-jp-profile-side-controls{grid-row:1/span 2;grid-column:2;align-self:start;display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:7px;width:auto;min-width:0}
+html body main.app #jp-profile .zok-jp-profile-side-controls>:is(.zok-jp-fecapa,.zok-jp-fecapa-picker){margin:0!important;flex:none}
+html body main.app #jp-profile .zok-jp-profile-side-controls .zok-jp-fecapa{height:34px;box-sizing:border-box;font-size:12px;padding:0 6px}
+html body main.app #jp-profile .zok-jp-profile-side-controls>.zok-jp-photo-upload{align-self:flex-end;flex:none}
+</style>
+</head>
 <body><main class="app zok-jp-app"><header class="mast">
     <div>
       <a class="brand zok-brand-home" href="index.html?v=20261126-logo-home1" aria-label="ZONAOK · Inici" title="Inici" style="display:block;color:inherit;text-decoration:none">ZONA<span>OK</span></a>
       <div class="strap">ELS TEUS PARTITS &#xB7; EL TEU HOQUEI</div>
     </div>
-    <div class="zok-header-actions"><a class="zok-favorites-top" href="favorits.html?v=20261204-cerca-boxes2" aria-label="Obrir Favorits" title="Favorits"><span aria-hidden="true">☆</span><strong>Favorits</strong></a><a class="zok-push-top" href="notificacions.html?v=20261125-push6-page" aria-label="Obrir Notificacions" title="Notificacions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg></a><button type="button" class="zok-home-top" data-tab="home" aria-label="Inici" title="Inici"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg></button><button id="refresh-home" type="button" class="primary" title="Obrir eines d’actualització" aria-label="Obrir o tancar les eines d’actualització">&#x21BB;</button></div>
+    <div class="zok-header-actions">
+      <button type="button" class="zok-home-top" data-tab="home" aria-label="Inici" title="Inici"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9v12h14V9M9 21v-7h6v7"/></svg></button>
+      <details class="zok-profile">
+        <summary aria-label="Menú" title="Menú"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbc252" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.6"/><rect x="14" y="3" width="7" height="7" rx="1.6"/><rect x="3" y="14" width="7" height="7" rx="1.6"/><rect x="14" y="14" width="7" height="7" rx="1.6"/></svg></summary>
+        <div class="zok-profile-panel" role="group" aria-label="Accessos del perfil">
+          <a class="zok-profile-action" href="favorits.html?v=20261204-cerca-boxes2" aria-label="Obrir Favorits" title="Favorits"><span aria-hidden="true">☆</span>Favorits</a>
+          <a class="zok-profile-action" href="notificacions.html?v=20261125-push6-page" aria-label="Obrir Notificacions" title="Notificacions"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg>Notificacions</a>
+          <a class="zok-profile-action" href="circulars-fecapa.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/></svg>Circulars FECAPA</a>
+          <a class="zok-profile-action" href="circulars-arc.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M8 3v6m8-6v6M4 11h16m-11 5h6"/></svg>Circulars ARC</a>
+          <a class="zok-profile-action" href="circulars-rfep.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/></svg>Circulars RFEP</a>
+          <a class="zok-profile-action" href="que-es-zonaok.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></svg>Què és ZonaOK?</a>
+          <a class="zok-profile-action" href="ajuda.html"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.4-3 4m.1 3h.01"/></svg>Guia ràpida</a>
+          <button id="refresh-home" type="button" class="zok-profile-action" title="Obrir eines d’actualització" aria-label="Obrir o tancar les eines d’actualització"><span aria-hidden="true">↻</span>Actualitzar</button>
+        </div>
+      </details>
+    </div>
   </header>
 <section id="jp-search-panel" class="section"><div class="section-head"><div><span class="overline">CONSULTA · HC · HE</span><h2>Jugadors</h2></div></div>
 <div class="zok-jp-segment zok-scope-switch" role="group" aria-label="Àmbit"><button id="jp-favs" type="button" aria-pressed="true">★ Favorits</button><button id="jp-all" type="button" aria-pressed="false">Tots els jugadors</button></div>
 <div class="zok-jp-search-line"><input id="jp-search" type="search" placeholder="Cerca per nom o cognoms…" aria-label="Cerca per nom o cognoms" autocomplete="off"><div id="jp-data-status" class="zok-jp-import"></div></div>
-<p id="jp-unified-status" class="zok-jp-note" role="status"></p><div id="jp-suggestions" class="zok-jp-search-results" aria-label="Coincidències de jugadors" hidden></div>
 <div class="zok-jp-filters"><label><span class="zok-jp-sr-label">Club</span><select id="jp-club"></select></label><label><span class="zok-jp-sr-label">Equip</span><select id="jp-team"></select></label><label><span class="zok-jp-sr-label">Competició/Categoria</span><select id="jp-category"></select></label><label><span class="zok-jp-sr-label">Posició</span><select id="jp-position"><option value="">Totes</option><option value="field">Pista</option><option value="goalkeeper">Porter</option></select></label><label><span class="zok-jp-sr-label">Any</span><select id="jp-year" aria-label="Any de naixement"></select></label></div>
+<p id="jp-unified-status" class="zok-jp-note" role="status"></p>
 <p id="jp-count" class="zok-jp-note" aria-live="polite"></p><div id="jp-list"></div></section>
 <section id="jp-profile-panel" class="section" hidden><div id="jp-profile"></div></section>
-<p class="footer">Les fotos i les seleccions es desen només en aquest dispositiu.</p></main>
+</main>
 <nav class="bottom zok-bottom-nav zok-jp-bottom" aria-label="Consultes ràpides">
   <div class="bottom-title">CONSULTES RÀPIDES</div><div class="zok-nav-scroll" aria-label="Clubs i equips favorits"><div class="navgrid" id="zok-nav-favorites"></div></div>
   <span class="zok-nav-divider" aria-hidden="true"></span>
@@ -61,5 +227,10 @@ html.zok-scorers-frame .zok-jp-scorer-jump{display:block;width:100%;border:1px s
     <button type="button" class="navbtn" data-tab="classificacions" aria-label="Classificacions"><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="32" height="32" style="display:block;margin:auto" aria-hidden="true"><g fill="#fbc252" font-size="12" font-weight="bold" font-family="system-ui,sans-serif"><text x="8" y="13">1</text><text x="8" y="27">2</text><text x="8" y="41">3</text></g><path d="M20 9h20M20 23h20M20 37h20" stroke="#b6d2e5" stroke-width="4" stroke-linecap="round" fill="none"/></svg></span><strong>Classificacions</strong></button>
     <button type="button" class="navbtn" id="zok-nav-resultats-7dies" data-destination="resultats" aria-label="Resultats dels darrers set dies"><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" style="display:block;margin:auto" fill="none" aria-hidden="true"><rect x="8" y="6" width="48" height="52" rx="6" stroke="#fbc252" stroke-width="3"/><path d="M15 19l4 4 7-8M33 19h15" stroke="#9ab6cf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20" cy="33" r="5" fill="#52cf85"/><path d="M33 33h15" stroke="#52cf85" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="47" r="5" stroke="#fbc252" stroke-width="2"/><path d="M20 43v4l3 2M33 47h15" stroke="#fbc252" stroke-width="2.5" stroke-linecap="round"/></svg></span><strong>Resultats</strong></button>
   </div>
-</nav><script defer src="zonaok-promocions.js?v=20261205-ajuda-icones2"></script>
+</nav><script defer src="zonaok-promocions.js?v=20261226-routes1"></script>
+<script defer src="zonaok-team-name-fit.js?v=20261223-lectura12"></script>
+<script defer src="zonaok-page-filters.js?v=20261223-filtres3"></script>
+<script defer src="zonaok-filter-keyboard.js?v=20261223-focus1"></script>
+<script defer src="zonaok-view-resume.js?v=20261226-routes1"></script>
 </body></html>
+

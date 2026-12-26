@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Daily FECAPA Agenda: capture once, reapply on latest main, preserve existing scores."""
-import argparse, asyncio, copy, json, os, re
+import argparse, asyncio, copy, json, os, re, time
 from collections import defaultdict, Counter
 from datetime import datetime,timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from zonaok_fecapa_unificat import (CANONICAL, SEASON, load_unified, norm, clean, score_tuple, check_iso, check_time, check_when, utc_now, write_compatibility, canonicalize, chromium_context)
 from zonaok_agenda_dates_review import capture
+from zonaok_fecapa_unificat import fixture_team_key
 from zonaok_fecapa_unificat import invalid_fixture_team, state_competition, state_team_key, state_team_names, validate_row, official_logo_id, build_club_alias_table, load_equivalence_catalog
 
 MADRID=ZoneInfo('Europe/Madrid')
@@ -16,13 +17,31 @@ FINAL=re.compile(r'\b(FINAL|FINALITZAT|FINALIZADO|ACABAT|ACABADO|FINISHED|FULL T
 def pair(r):
     comp=state_competition(r.get('competition'))
     if comp:return (comp,state_team_key(r.get('home'),comp),state_team_key(r.get('away'),comp))
-    return tuple(norm(r.get(k)) for k in ('competition','home','away'))
+    return (norm(r.get('competition')),fixture_team_key(r.get('home'),r.get('competition')),fixture_team_key(r.get('away'),r.get('competition')))
 def slot(r):return (r.get('iso'),r.get('time'))
 def key(r):return (*pair(r),*slot(r))
 def idpair(r):return tuple(clean(r.get(k)) for k in ('leagueId','matchId'))
+def agenda_idpair(r):
+    # An agenda ID is not a closed acta or a confirmed live result.
+    values=tuple(clean(r.get(k)) for k in ('agendaOfficialLeagueId','agendaOfficialMatchId'))
+    return values if all(re.fullmatch(r'[1-9]\d{0,8}',v) for v in values) else ('','')
+def trusted_agenda_id(r):
+    return tuple(direct or observed for direct,observed in zip(idpair(r),agenda_idpair(r)))
+def attach_agenda_id(old,new,dest,prior_ids):
+    incoming=agenda_idpair(new)
+    if (state_competition(new.get('competition')) or not all(incoming)
+            or pair(old)!=pair(new) or slot(old)!=slot(new)):
+        return
+    if idpair(old)==incoming:
+        return
+    if any(prior and prior!=fresh for prior,fresh in zip(trusted_agenda_id(old),incoming)):
+        return
+    if any(other is not old for other in prior_ids.get(incoming,())):
+        return
+    dest['agendaOfficialLeagueId'],dest['agendaOfficialMatchId']=incoming
 def safe(r):return not invalid_fixture_team(r) and all(pair(r)) and check_iso(r.get('iso')) and check_time(r.get('time')) and (not score_tuple(r) or all(0<=r[k]<=199 for k in ('homeScore','awayScore')))
 def no_conflict(a,b):
-    return not any(x and y and x!=y for x,y in zip(idpair(a),idpair(b)))
+    return not any(x and y and x!=y for x,y in zip(trusted_agenda_id(a),trusted_agenda_id(b)))
 def recent(r,cut):return clean(r.get('iso'))>=cut
 def index(rows,fn,indices):
     out=defaultdict(list)
@@ -133,15 +152,20 @@ def merge(doc,packet):
     old=doc['matches']
     all_incoming_pairs=index(incoming,pair,range(len(incoming)))
     old_keys={key(a) for a in old}
+    old_ids=defaultdict(list)
+    for r in old:
+        if all(trusted_agenda_id(r)):old_ids[trusted_agenda_id(r)].append(r)
     rows=copy.deepcopy(old); used_old=set();used_new=set(); links=[]
     # Stable official ID when available; the general Agenda normally has none.
-    for fn,require in ((idpair,lambda k:all(k)),(key,lambda k:all(k))):
+    for fn,require in ((trusted_agenda_id,lambda k:all(k)),(key,lambda k:all(k))):
         oi=index(old,fn,(i for i in range(len(old)) if i not in used_old))
         ni=index(incoming,fn,(j for j in range(len(incoming)) if j not in used_new))
         for k,os in oi.items():
             ns=ni.get(k,[])
             if require(k) and len(os)==len(ns)==1 and no_conflict(old[os[0]],incoming[ns[0]]):
-                i,j=os[0],ns[0];links.append((i,j,'exact'));used_old.add(i);used_new.add(j)
+                i,j=os[0],ns[0]
+                if pair(old[i])!=pair(incoming[j]):continue
+                links.append((i,j,'exact'));used_old.add(i);used_new.add(j)
     # Match the entire season before deciding which changed fixtures are in scope.
     # An ordered pair must be unique in both directions after exact matches.
     oi=index(old,pair,(i for i in range(len(old)) if i not in used_old))
@@ -181,19 +205,24 @@ def merge(doc,packet):
                 recovered.append({'iso':r['iso'],'time':r['time'],'competition':r['competition'],'home':r['home'],'away':r['away'],'homeScore':r['homeScore'],'awayScore':r['awayScore'],'leagueId':r.get('leagueId'),'matchId':r.get('matchId')})
             elif (a['homeScore'],a['awayScore'])!=(b['homeScore'],b['awayScore']):
                 conflicts.append({'reason':'existing_score_differs','fixture':key(a),'existing':[a['homeScore'],a['awayScore']],'agenda':[b['homeScore'],b['awayScore']]})
+        attach_agenda_id(a,b,r,old_ids)
         if r!=a:r['lastAgendaAt']=captured
     # New fixtures only if there is no unresolved old fixture with same teams/category.
     for j,b in enumerate(incoming):
         if j in used_new or not recent(b,cut):continue
         if any(i not in used_old for i in oi.get(pair(b),[])) or key(b) in old_keys:
             conflicts.append({'reason':'ambiguous_or_duplicate','incoming':key(b)});continue
-        r=canonicalize(b);r['lastAgendaAt']=captured
+        if all(agenda_idpair(b)) and old_ids.get(agenda_idpair(b)):
+            conflicts.append({'reason':'agenda_id_already_used','incoming':key(b)});continue
+        r=canonicalize({k:v for k,v in b.items() if k not in ('agendaOfficialLeagueId','agendaOfficialMatchId')})
+        r['lastAgendaAt']=captured
         if r.get('time')=='00:00' and not score_tuple(r) and not clean(r.get('status')):r['status']='HORARI PENDENT'
         if r['iso']<today.isoformat() and score_tuple(r) and not EXCLUDED.search(clean(r.get('status'))) and not LIVE.search(clean(r.get('status'))):
             r.update(status='FINAL',scoreSource='Agenda',scoreUpdatedAt=captured,finalDetectedAt=captured,agendaRecoveredAt=captured)
         elif r['iso']>=today.isoformat() and score_tuple(r):
             # Never accept a speculative future score.
             r['homeScore']=r['awayScore']=None
+        attach_agenda_id(b,b,r,old_ids)
         rows.append(r);new.append(key(r))
     for i,a in enumerate(old):
         if state_competition(a.get('competition')):continue
@@ -210,6 +239,11 @@ def merge(doc,packet):
     if any(n>max(1,prior_counts[k]) for k,n in counts.items()):raise ValueError('new duplicate fixtures')
     rows.sort(key=lambda r:(r.get('iso',''),r.get('time',''),norm(r.get('competition')),norm(r.get('home'))))
     report={'schema':'zonaok-agenda-daily-report-v1','capturedAt':captured,'windowFrom':cut,'sourceRows':len(incoming),'catalogBefore':original_count,'catalogAfter':len(rows),'duplicateRepairs':duplicate_repairs,'duplicateReviews':duplicate_reviews,'duplicatesRemoved':sum(r['removed'] for r in duplicate_repairs),'scheduleChanges':changes,'recoveredResults':recovered,'newFixtures':new,'conflicts':conflicts,'scheduleChangeCount':len(changes),'recoveredResultCount':len(recovered),'newFixtureCount':len(new),'unresolvedCount':len(conflicts),'stateAcceptedCount':len(state_accepted),'stateAccepted':state_accepted,'stateLogoResolutions':logo_resolutions,'stateLogoFallbacks':logo_fallbacks,'yesterdayMissingResults':[key(r) for r in rows if r.get('iso')==(today-timedelta(days=1)).isoformat() and not score_tuple(r) and not EXCLUDED.search(clean(r.get('status')))]}
+    if packet.get('captureReport',{}).get('agendaFormat') in ('cards','json'):
+        report['agendaViews']=packet['captureReport']['agendaViews']
+        report['unconfirmedCardScheduleChanges']=packet['captureReport'].get('unconfirmedCardScheduleChanges',0)
+    if packet.get('captureReport',{}).get('nightlyCalendar') is not None:
+        report['nightlyCalendar']=packet['captureReport']['nightlyCalendar']
     result={**doc,'matches':rows,'updatedAt':utc_now(),'sources':{**doc.get('sources',{}),'agenda':{**doc.get('sources',{}).get('agenda',{}),'capturedAt':captured,'mergedAt':utc_now(),'scope':'daily',**{k:report[k] for k in ('scheduleChangeCount','recoveredResultCount','newFixtureCount','unresolvedCount')}}}}
     result['stats']={**doc.get('stats',{}),'total':len(rows),'withScores':sum(score_tuple(r) for r in rows),'withActaLinks':sum(bool(r.get('actaUrl')) for r in rows),'verifiedActes':sum(r.get('actaState')=='available' for r in rows)}
     return result,report
@@ -248,18 +282,125 @@ def validate_publication(before,after,packet,report):
     return removed
 
 def write(p,d):Path(p).write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
-async def collect():
+async def recover_calendar_schedules(ctx,report,old,rows,*,today=None,full_audit=False,deadline=None):
+    """Confirm missing/stale HC slots against the official competition calendar."""
+    from zonaok_agenda_dates_review import calendar_check
+    today=today or datetime.now(MADRID).date()
+    cut=(today-timedelta(days=7)).isoformat()
+    verify_through=(today+timedelta(days=1)).isoformat()
+    incoming=index(rows,pair,range(len(rows)))
+    existing=index(old,pair,range(len(old)))
+    unresolved=[]
+    nightly_indices=set()
+    exact_only=set()
+    old_slots=Counter(key(row) for row in old) if full_audit else {}
+    yesterday=(today-timedelta(days=1)).isoformat()
+    for i,a in enumerate(old):
+        if state_competition(a.get('competition')) or clean(a.get('source')).upper() in ('HE','WS') or (not full_audit and not recent(a,cut)):continue
+        if score_tuple(a) or a.get('actaState')=='available' or FINAL.search(clean(a.get('status'))) or LIVE.search(clean(a.get('status'))):continue
+        candidates=incoming.get(pair(a),[])
+        in_nightly=full_audit and (a['iso']>=yesterday or any(rows[j]['iso']>=yesterday for j in candidates))
+        if full_audit and not in_nightly:continue
+        if in_nightly:nightly_indices.add(i)
+        # FECAPA Agenda labels these fixtures MiniFem 2a Fase, while the
+        # mapped league page (4808) renders MiniFem Grup B. Confirm only
+        # when both public views already agree on this exact slot.
+        if in_nightly and norm(a.get('competition'))=='MINIFEM 2 FASE' and len(candidates)==1 and old_slots[key(a)]==1 and slot(rows[candidates[0]])==slot(a):
+            exact_only.add(i)
+            unresolved.append((i,'MiniFem: verificar la mateixa data en les dues vistes oficials',[]))
+            continue
+        if len(existing[pair(a)])!=1 or len(candidates)>1:
+            if in_nightly and old_slots[key(a)]==1:
+                exact_only.add(i)
+                unresolved.append((i,'Parella repetida: només es confirma una coincidència exacta',[]))
+            continue
+        # The nightly pass checks the whole remaining calendar, even unchanged general rows.
+        if not in_nightly and len(candidates)==1 and slot(rows[candidates[0]])==slot(a) and a['iso']>verify_through:continue
+        unresolved.append((i,'Verify missing or stale Agenda slot',[slot(rows[j]) for j in candidates]))
+    report['dailyCalendarCandidates']=len(unresolved)
+    options={'full_audit':True,'deadline':deadline} if full_audit else {}
+    if exact_only:options['exact_only_indices']=exact_only
+    if unresolved:
+        accepted, rejected, remaining, unchanged=await calendar_check(ctx,old,[],unresolved,report,**options)
+    else:
+        accepted,rejected,remaining,unchanged=[],[],[],0
+    report['dailyCalendarUnresolved']=len(remaining)+len(rejected)
+    result=list(rows)
+    by_old=defaultdict(list)
+    for i,b,proof in accepted:by_old[i].append((b,proof))
+    verified=set()
+    for i,confirmed in by_old.items():
+        a=old[i]
+        if len({slot(b) for b,_ in confirmed})!=1:continue
+        b,proof=confirmed[0]
+        if not no_conflict(a,b):continue
+        if i in exact_only:
+            if slot(a)==slot(b) and safe(a):verified.add(i)
+            continue
+        candidates=incoming.get(pair(a),[])
+        if len(candidates)>1:continue
+        base=rows[candidates[0]] if candidates else a
+        if score_tuple(base):continue
+        corrected={**base,'iso':b['iso'],'time':b['time']}
+        if clean(b.get('status')):corrected['status']=b['status']
+        elif full_audit and slot(a)!=slot(b) and b['time']!='00:00' and EXCLUDED.search(clean(a.get('status'))):
+            corrected['status']='PREVIA'
+        if not safe(corrected):continue
+        verified.add(i)
+        if candidates:result[candidates[0]]=corrected
+        else:result.append(corrected)
+        if slot(a)!=slot(b) or (candidates and slot(base)!=slot(b)):
+            report.setdefault('dailyCalendarCorrections',[]).append({'fixture':key(a),'officialSlot':slot(b),'proof':proof})
+    cards=report.get('agendaFormat') in ('cards','json')
+    deferred=[]
+    if full_audit or cards:
+        targets=nightly_indices if full_audit else {i for i,*_ in unresolved}
+        for i in sorted(targets-verified):
+            a=old[i]
+            candidates=incoming.get(pair(a),[])
+            if len(existing[pair(a)])!=1 or len(candidates)!=1:continue
+            j=candidates[0]
+            if slot(rows[j])!=slot(a) and safe(a):
+                result[j]=a
+                deferred.append({'fixture':key(a),'unconfirmedSlot':slot(rows[j])})
+    if cards:
+        report['unconfirmedCardScheduleChanges']=len(deferred)
+    if full_audit:
+        league_checks=report.get('leagueChecks',[])
+        report['nightlyCalendar']={
+            'from':yesterday,'through':'end-of-season','fixtures':len(nightly_indices),
+            'verified':len(verified&nightly_indices),'unresolved':len(nightly_indices-verified),
+            'leaguePagesVerified':sum(c.get('status')=='official-calendar-rows' for c in league_checks),
+            'leaguePagesFailed':sum('error' in c for c in league_checks),
+            'stop':report.get('calendarStop'),'deferredChanges':deferred,
+            'exactRepeatedFixturesVerified':len(verified&exact_only),
+            'pendingFixtures':[{'fixture':key(old[i]),'leagueId':clean(old[i].get('leagueId')),
+                                'matchId':clean(old[i].get('matchId'))} for i in sorted(nightly_indices-verified)],
+        }
+    return result
+
+async def collect(*,nightly_calendar=False):
     from playwright.async_api import async_playwright
     doc=load_unified(CANONICAL); report={}
+    deadline=time.monotonic()+22*60 if nightly_calendar else None
     async with async_playwright() as pw:
         browser,ctx=await chromium_context(pw)
-        try:rows=await capture(ctx,report,doc['matches'])
+        try:
+            rows=await capture(ctx,report,doc['matches'])
+            rows=await recover_calendar_schedules(ctx,report,doc['matches'],rows,full_audit=nightly_calendar,deadline=deadline)
+        except Exception as error:
+            # This diagnostic is not an agenda capture and cannot trigger publication.
+            report.update(status='error', errorType=type(error).__name__)
+            write('diagnostic-agenda-auto.json',report)
+            fields=('agendaStage','agendaPageHttp','agendaJsonHttp','agendaDependencies','errorType')
+            print('Diagnòstic Agenda:',json.dumps({k:report[k] for k in fields if k in report},ensure_ascii=False),flush=True)
+            raise
         finally:await ctx.close();await browser.close()
     packet={'kind':'agenda-daily','season':SEASON,'capturedAt':utc_now(),'rows':[r for r in rows if safe(r)],'captureReport':report}
     write('captura-agenda-auto.json',packet);write('diagnostic-agenda-auto.json',report)
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('command',choices=['collect','merge','validate']);args=parser.parse_args()
-    if args.command=='collect':asyncio.run(collect());return
+    parser=argparse.ArgumentParser();parser.add_argument('command',choices=['collect','merge','validate']);parser.add_argument('--nightly-calendar',action='store_true');args=parser.parse_args()
+    if args.command=='collect':asyncio.run(collect(nightly_calendar=args.nightly_calendar));return
     packet=json.loads(Path('captura-agenda-auto.json').read_text())
     if args.command=='validate':
         import subprocess

@@ -2,13 +2,14 @@
 """Independent HC import pilot: direct WebKit readers, bounded stages, verified commits."""
 from __future__ import annotations
 import argparse, gzip, json, os, signal, subprocess, time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from statistics import median
 from tempfile import TemporaryDirectory
 from zonaok_schedule_gate import MADRID, should_run, directe_followup_count
 from zonaok_live_finals import recent_acta_final, targets, just_finished, live_acta_eligible
 from zonaok_score_authority import needs_review
+from zonaok_match_cycle import hc_capture_due
 
 CAT=Path('zonaok-tots-partits.json')
 STAND=Path('zonaok-classificacions.json')
@@ -32,15 +33,18 @@ def timeout_for(kind,state):
     samples=[x for x in state.get('durations',{}).get(kind,[]) if isinstance(x,(int,float)) and 0<x<=hi][-10:]
     return hi if len(samples)<3 else int(max(lo,min(hi,median(samples)*2+35)))
 def schedule(doc,standings,now,live_only=False):
+    if os.environ.get('ZONAOK_HOURLY_RECOVERY')=='1':
+        from zonaok_fecapa_unificat import base_calendar_targets
+        missing=base_calendar_targets(doc['matches'],now,standings,days=1,all_categories=True,include_scored_identity=True)
+        return {'directe':bool(missing),'incidencies':False,'actes':False,'classificacions':False}, {'directeReason':'hourly_pending_results','pendingLeagues':len(missing),'pendingFixtures':sum(map(len,missing.values()))}
+
+    if os.environ.get('ZONAOK_URGENT_LIVE')=='1':
+        # The live lane never runs act/standings stages. Don't scan their
+        # backlog or read their evidence before the time-sensitive scoreboard.
+        live,incident_due=hc_capture_due(doc['matches'],now)
+        return {'directe':live,'incidencies':incident_due,'actes':False,'classificacions':False}, {'directeReason':'adaptive_hc_capture','postmatchDeferred':True}
     live,reason=should_run('directe','2,12,22,32,42,52 * * * *',now,CAT)
-    urgent=os.environ.get('ZONAOK_URGENT_LIVE')=='1'
-    finished=[r for r in doc['matches'] if just_finished(r,now)] if urgent else doc['matches']
-    evidence_path=Path('imports/jugadors-maintenance-state.json')
-    evidence=read(evidence_path).get('matches',{}) if evidence_path.exists() else {}
-    act_rows=[r for r in doc['matches'] if live_acta_eligible(r,now)] if urgent else doc['matches']
-    pending=sum(recent_acta_final(r,now) and needs_review(r,evidence.get(str(r.get('leagueId') or '')+'|'+str(r.get('matchId') or ''),{})) for r in act_rows)
-    leagues=targets({**doc,'matches':finished},standings,now,include_yesterday=not urgent)
-    return {'directe':live,'incidencies':urgent or not live_only,'actes':not urgent and not live_only and bool(pending),'classificacions':not urgent and not live_only and bool(leagues)}, {'directeReason':reason,'pendingActs':pending,'standingsLeagues':len(leagues),'urgent':bool(directe_followup_count(CAT,now))}
+    return {'directe':live,'incidencies':not live_only,'actes':False,'classificacions':False}, {'directeReason':reason,'postmatchDeferred':True,'urgent':bool(directe_followup_count(CAT,now))}
 class StageError(RuntimeError):pass
 def cmd(args,deadline,allowed=(0,),env=None):
     remaining=int(deadline-time.monotonic())
@@ -181,6 +185,27 @@ def stage(kind,work,deadline):
         py('zonaok_equivalencies.py','--standings',STAND,deadline=deadline)
         return {'selected':len(selected),'groups':len(groups),'partial':bool(rc or d.get('failed') or d.get('unattemptedLeagueIds') or d.get('blocked')),'stats':d.get('stats',{}),'failed':d.get('failed',[])}
     raise StageError('unknown_stage')
+def newly_published_finals(doc,since,now):
+    from zonaok_live_finals import stamp
+    # The canonical match writer emits finalDetectedAt only on a new official
+    # close. MatchId/roster verification is still the separate act lane's job.
+    return sum(bool(recent_acta_final(r,now)
+                 and (at:=stamp(r.get('finalDetectedAt')))
+                 and since-timedelta(seconds=1)<=at<=now)
+               for r in doc.get('matches',()) if not str(r.get('leagueId','')).startswith(('HE:','WS:'))
+               and all(str(r.get(k, '')).upper() not in ('HE','WS','RFEP','WSE') for k in ('source','federation')))
+
+def request_postmatch(deadline,since):
+    repo=os.environ.get('GITHUB_REPOSITORY')
+    if not repo or not os.environ.get('GH_TOKEN'):
+        return 0
+    count=newly_published_finals(read(CAT),since,utc())
+    if not count:
+        return 0
+    cmd(['gh','workflow','run','zonaok-hc-data.yml','--repo',repo,'--ref','main','-f','fresh_only=true'],
+        min(deadline,time.monotonic()+9))
+    return count
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--mode',choices=('test','tick','plan'),default='test')
@@ -202,13 +227,14 @@ def main():
         git('config','user.name','github-actions[bot]',deadline=deadline)
         git('config','user.email','41898282+github-actions[bot]@users.noreply.github.com',deadline=deadline)
         with TemporaryDirectory() as tmp:
-            for kind in (('incidencies','directe','actes','classificacions') if os.environ.get('ZONAOK_URGENT_LIVE')=='1' else BOUNDS):
+            for kind in BOUNDS:  # Scoreboard first, then incidents; post-match stages only when due.
                 if not due.get(kind):continue
                 if deadline-time.monotonic()<85:
                     report.setdefault('deferred',[]).append(kind)
                     failure=True
                     continue
                 clean_snapshot(deadline)
+                capture_started=utc()
                 start=time.monotonic()
                 # Allow up to 35s separately for publication; never kill a push to main mid-stage deliberately.
                 limit=timeout_for(kind,state)
@@ -233,6 +259,11 @@ def main():
                     if args.publish:
                         save(STATE,state)
                         publication=publish(kind,deadline)
+                        if publication=='published' and kind=='directe' and not live_only:
+                            try:
+                                result['postmatchRequested']=request_postmatch(deadline,capture_started)
+                            except (StageError, ValueError, OSError) as exc:
+                                print('::warning::Torn ràpid d’actes no confirmat; el torn periòdic el recuperarà:',exc,flush=True)
                         if publication=='published' and kind in ('directe','incidencies') and os.environ.get('ZONAOK_URGENT_LIVE')=='1':
                             try:py('zonaok_push_direct.py','hc','--stage',kind,deadline=min(deadline,time.monotonic()+18))
                             except (StageError, OSError) as exc:
@@ -240,7 +271,11 @@ def main():
                                 try:py('zonaok_match_cycle.py','notify',deadline=min(deadline,time.monotonic()+8))
                                 except (StageError, OSError):pass
                     report['results'].append({'kind':kind,'status':'partial' if partial else 'verified','seconds':seconds,'publication':publication,**result})
-                    due,_=schedule(read(CAT),read(STAND),utc(),live_only)
+                    if os.environ.get('ZONAOK_URGENT_LIVE')!='1':
+                        due,_=schedule(read(CAT),read(STAND),utc(),live_only)
+                    # In Live, retain the turn's due incident pass even if the
+                    # just-published scoreboard now marks that fixture FINAL.
+                    # Its own capture still checks the current allowed window.
                 except (StageError,ValueError,OSError) as exc:
                     report['results'].append({'kind':kind,'status':'failed','error':str(exc)[:1400]})
                     failure=True

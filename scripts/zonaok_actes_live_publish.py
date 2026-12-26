@@ -31,8 +31,19 @@ def merge(base, captured, current, *, master=False, key=""):
         for k in old.keys() | captured.keys():
             b, a, c = old.get(k, MISSING), captured.get(k, MISSING), current.get(k, MISSING)
             if master and a is MISSING:
-                continue  # Never remove existing player records or optional facts.
-            value = merge(b, a, c, master=master, key=k)
+                # A freshly validated complete acta may remove a superseded
+                # match appearance (and an orphan player).  Reject concurrent
+                # edits rather than restoring the stale row or losing new data.
+                if key in ("matchAppearances", "players"):
+                    if c is MISSING or c == b:
+                        result.pop(k, None)
+                    else:
+                        raise Conflict("concurrent change in corrected acta")
+                continue  # Other master fields remain add-only.
+            try:
+                value = merge(b, a, c, master=master, key=k)
+            except Conflict as exc:
+                raise Conflict(f"{k}: {exc}") from exc
             if value is MISSING:
                 result.pop(k, None)
             else:
@@ -41,12 +52,21 @@ def merge(base, captured, current, *, master=False, key=""):
     if master and key == "nameVariants" and isinstance(captured, list) and isinstance(current, list):
         if all(isinstance(v, str) for v in captured + current):
             return sorted(set(captured + current))
+    if key in ("actaCheckedAt", "scoreUpdatedAt") and all(isinstance(v, str) for v in (captured, current)):
+        # Concurrent checks can advance timestamps without changing evidence.
+        # Actual score, ID and acta-state disagreements still fail closed.
+        from datetime import datetime
+        if all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)", v) for v in (captured, current)):
+            try:
+                return max((captured, current), key=lambda v: datetime.fromisoformat(v.replace("Z", "+00:00")))
+            except ValueError:
+                pass
     if master and key in ("firstSeenAt", "lastSeenAt") and all(isinstance(v, str) for v in (captured, current)):
         # Both producers use ISO UTC timestamps.
         if all(re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|\+00:00)", v) for v in (captured, current)):
             from datetime import datetime
             return (min if key == "firstSeenAt" else max)((captured, current), key=lambda v: datetime.fromisoformat(v.replace("Z", "+00:00")))
-    raise Conflict("overlapping edits in captured data")
+    raise Conflict("overlapping edits in captured data" + (f" ({key})" if key else ""))
 
 def merge_acta_snapshot(old, new, latest):
     """Allow concurrent checks of identical evidence; never blend different statistics."""
@@ -100,8 +120,44 @@ def merge_catalog(base, captured, current):
             if c.get(f) and a.get(f) and str(c[f]) != str(a[f]):
                 raise Conflict("official fixture ID changed")
         row = dict(c)
+        # A verified closed acta outranks a concurrent provisional live state.
+        # Never choose between differing scores or IDs (guards above).
+        official_source = "FECAPA:acta_oficial"
+        same_score = tuple(a.get(f) for f in SCORES) == tuple(c.get(f) for f in SCORES)
+        captured_official = a.get("actaState") == "available" and a.get("scoreSource") == official_source
+        current_official = c.get("actaState") == "available" and c.get("scoreSource") == official_source
+        authoritative = None
+        if same_score and captured_official != current_official:
+            authoritative = a if captured_official else c
+        # Administrative decisions are not provisional and must never be overridden.
+        if "administrative" in (a.get("actaState"), c.get("actaState")):
+            authoritative = None
         for f in delta:
-            value = merge(b.get(f, MISSING), a.get(f, MISSING), c.get(f, MISSING))
+            if authoritative is not None and f in ("scoreSource", "scoreUpdatedAt", "actaState", "actaCheckedAt"):
+                if f in authoritative:
+                    row[f] = authoritative[f]
+                continue
+            if (f == "actaState" and a.get(f) == "available"
+                    and c.get(f) in (None, "", "pending", "missing", "unknown", "unavailable")
+                    and same_score):
+                row[f] = "available"
+                continue
+            if f in ("actaCheckedAt", "scoreUpdatedAt") and b.get(f) != c.get(f) and a.get(f) != c.get(f):
+                evidence = ("actaState", "actaUrl", "leagueId", "matchId") if f == "actaCheckedAt" else ("homeScore", "awayScore", "scoreSource")
+                before_evidence = tuple(b.get(k) for k in evidence)
+                captured_evidence = tuple(a.get(k) for k in evidence)
+                current_evidence = tuple(c.get(k) for k in evidence)
+                if captured_evidence != current_evidence:
+                    # A timestamp-only refresh must not veto an actual evidence
+                    # update on the other side. Keep the timestamp belonging
+                    # to the evidence that will survive the three-way merge.
+                    if current_evidence == before_evidence:
+                        row[f] = a[f]
+                        continue
+                    if captured_evidence == before_evidence:
+                        continue
+                    raise Conflict(f"concurrent timestamp for different evidence ({f})")
+            value = merge(b.get(f, MISSING), a.get(f, MISSING), c.get(f, MISSING), key=f)
             if value is MISSING:
                 raise Conflict("capture removed fixture field")
             row[f] = value
@@ -136,10 +192,15 @@ def write(root, name, value):
     else:
         p.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
-def main(base, captured, current):
+def main(base, captured, current, *, isolated=False):
     from zonaok_fecapa_unificat import score_tuple, utc_now, write_compatibility
     from zonaok_jugadors_auto import verify_master
-    catalog, changed = merge_catalog(*(read(root, CATALOG) for root in (base, captured, current)))
+    latest = read(current, CATALOG)
+    if isolated:
+        from zonaok_hc_actes_lane import FEED, apply, capture, load_feed
+        feed = load_feed(current, latest["season"])
+        latest, _ = apply(latest, feed)
+    catalog, changed = merge_catalog(read(base, CATALOG), read(captured, CATALOG), latest)
     master = merge(*(read(root, MASTER) for root in (base, captured, current)), master=True)
     # Maintenance match snapshots are atomic: do not mix two different
     # fingerprints, statuses or statistic revisions of the same official acta.
@@ -151,10 +212,10 @@ def main(base, captured, current):
     bm, am, cm = (d.get("matches", {}) for d in states)
     matches = dict(cm)
     for k in bm.keys() | am.keys():
-        old, new, latest = bm.get(k, MISSING), am.get(k, MISSING), cm.get(k, MISSING)
+        old, new, current_match = bm.get(k, MISSING), am.get(k, MISSING), cm.get(k, MISSING)
         if new == old:
             continue
-        matches[k] = merge_acta_snapshot(old, new, latest)
+        matches[k] = merge_acta_snapshot(old, new, current_match)
     state["matches"] = matches
     control = merge(*(read(root, CONTROL) for root in (base, captured, current)))
     verify_master(master)
@@ -170,15 +231,24 @@ def main(base, captured, current):
         "withScores": sum(bool(score_tuple(r)) for r in rows),
         "withActaLinks": sum(bool(r.get("actaUrl")) for r in rows),
         "verifiedActes": sum(r.get("actaState") == "available" for r in rows)}
-    write(current, CATALOG, catalog)
+    if isolated:
+        feed, pushed, waiting_score = capture(latest, catalog, feed)
+        if pushed:
+            write(current, FEED, feed)
+        print(f"Actes HC al fitxer propi: {pushed}; esperen un marcador coincident: {waiting_score}")
+    else:
+        write(current, CATALOG, catalog)
     write(current, MASTER, master)
     write(current, STATE, state)
     write(current, CONTROL, control)
-    write_compatibility(catalog)
+    if not isolated:
+        write_compatibility(catalog)
     print("Actes live: captura reutilitzada; partits modificats:", changed)
 
 if __name__ == "__main__":
     try:
-        main(*(Path(p) for p in sys.argv[1:]))
+        args = sys.argv[1:]
+        isolated = "--isolated" in args
+        main(*(Path(p) for p in args if p != "--isolated"), isolated=isolated)
     except Conflict as exc:
         sys.exit("Publicació conservadora: " + str(exc))

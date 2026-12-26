@@ -2,17 +2,22 @@ name: "ZonaOK - HE Import Live"
 run-name: ZonaOK - HE Import Live
 on:
   schedule:
-    - cron: '8,18,28,38,48,58 * * * *'
+    - cron: '0,15,30,45 * * * *'
+    - cron: '5 0,1 * * *'  # 02:05 Madrid: one eligible UTC slot per day
   push:
     branches: [main]
     paths:
       - '.github/zonaok-rfep-access-check.json'
       - '.github/workflows/zonaok-he-auto.yml'
+      - 'rfep/auto_he.py'
+      - 'rfep/lectors.py'
+      - 'rfep/auto_he_plan.py'
+      - 'rfep/test_auto_he.py'
   workflow_dispatch:
     inputs:
       mode:
         type: choice
-        options: [cycle, directe, flash, classificacions-live, agenda, actes, classificacions, jugadors, weekend, continue, retry-stats, tick]
+        options: [cycle, directe, flash, classificacions-live, agenda, actes, classificacions, jugadors, weekend, continue, retry-stats, tick, recover-pending]
         default: cycle
       confirm_access_restored:
         description: 'Només marcar si RFEP ha confirmat que l’accés autoritzat torna a estar disponible'
@@ -47,9 +52,29 @@ concurrency:
   group: zonaok-import-he
   cancel-in-progress: false
 jobs:
-  actualitzar:
+  pausa_nadal:
+    name: Comprovar pausa temporal d'importacions
+    permissions: {}
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.termini.outputs.run }}
+    steps:
+      - name: Reactivació automàtica 28/12/2026 a les 00:00 (Europe/Madrid)
+        id: termini
+        shell: bash
+        run: |
+          if (( $(date -u +%s) >= $(date -u -d '2026-12-27 23:00:00 UTC' +%s) )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Importacions en pausa fins al 28/12/2026 a les 00:00 Europe/Madrid."
+          fi
+  actualitzar:
+    needs: pausa_nadal
+    if: ${{ needs.pausa_nadal.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
     env:
       PYTHONPATH: scripts
       EVENT: ${{ github.event_name }}
@@ -58,10 +83,14 @@ jobs:
       MATCH_CYCLE_ONLY: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.match_cycle_only || false }}
       ACCESS_RESTORED: ${{ inputs.confirm_access_restored || false }}
       ZONAOK_NIGHT_KINDS: ${{ inputs.nightly && inputs.night_kinds || '' }}
+      ZONAOK_HOURLY_RECOVERY: ${{ (inputs.mode == 'recover-pending') && '1' || '0' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Marcar l’inici del bloc d’importació
-        run: echo "IMPORT_DEADLINE=$(( $(date +%s) + 420 ))" >> "$GITHUB_ENV"
+        run: |
+          duration=420
+          if [[ "$EVENT" == schedule && "$CRON" == '5 0,1 * * *' ]]; then duration=1020; fi
+          echo "IMPORT_DEADLINE=$(( $(date +%s) + duration ))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v5
         with:
           ref: main
@@ -69,13 +98,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Validar planificador i lectors RFEP
+      - name: Validar planificador i lectors RFEP després de canvi de codi
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && !inputs.match_cycle_only && !inputs.nightly)
         run: |
           python -m py_compile rfep/auto_he_plan.py rfep/auto_he.py rfep/reconstruir_fitxes_he.py
           python rfep/test_auto_he.py
           python rfep/test_estadistiques.py
           python -m unittest discover -s tests -p test_push_direct.py -v
-          python rfep/auto_he.py validate
+      - name: Validar dades HE abans de planificar
+        run: python rfep/auto_he.py validate
       - name: Planificar cicle i comprovar autorització d'accés
         id: gate
         run: |
@@ -97,9 +128,52 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # Push validates the code but does not touch RFEP. Explicit access
+          # restoration above remains available to the operator.
+          if [[ "$EVENT" == push ]]; then
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$EVENT" == schedule ]]; then
+            if PYTHONPATH=scripts python -c 'from zonaok_match_cycle import he_access_held; import sys; sys.exit(0 if he_access_held() else 1)'; then
+              echo 'run=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [[ "$CRON" == '5 0,1 * * *' ]]; then
+              # Only the 02:05 Madrid slot, including DST. Do not retry
+              # the other UTC candidate or the second repeated autumn hour.
+              if ! PYTHONPATH=rfep python -c 'from datetime import datetime; from auto_he_plan import MADRID; n=datetime.now(MADRID); import sys; sys.exit(0 if n.hour==2 and n.minute>=5 and not (n.fold==0 and n.utcoffset()!=n.replace(fold=1).utcoffset()) else 1)'; then
+                echo 'run=false' >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+              echo 'MATCH_CYCLE_ONLY=false' >> "$GITHUB_ENV"
+              echo 'ZONAOK_NIGHT_KINDS=calendar' >> "$GITHUB_ENV"
+              echo 'ZONAOK_HE_NIGHTLY_ONCE=1' >> "$GITHUB_ENV"
+              export MATCH_CYCLE_ONLY=false ZONAOK_NIGHT_KINDS=calendar ZONAOK_HE_NIGHTLY_ONCE=1
+              echo 'mode=agenda' >> "$GITHUB_OUTPUT"
+              python rfep/auto_he.py gate --mode agenda
+              exit 0
+            fi
+            if ! PYTHONPATH=rfep python -c 'from datetime import datetime,timezone; from auto_he import read; from auto_he_plan import scheduled_match_window; import sys; sys.exit(0 if scheduled_match_window(read("agenda")["rows"],datetime.now(timezone.utc)) else 1)'; then
+              echo 'run=false' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo 'ZONAOK_DIRECTE_ONLY=1' >> "$GITHUB_ENV"
+            export ZONAOK_DIRECTE_ONLY=1
+            echo 'mode=directe' >> "$GITHUB_OUTPUT"
+            python rfep/auto_he.py gate --mode directe
+            exit 0
+          fi
+          if [[ "$ZONAOK_HOURLY_RECOVERY" == 1 ]]; then
+            echo "mode=recover-pending" >> "$GITHUB_OUTPUT"
+            python rfep/auto_he.py gate --mode recover-pending
+            exit 0
+          fi
           if [[ "$MATCH_CYCLE_ONLY" == true ]]; then
             window="$(mktemp)"
-            GITHUB_OUTPUT="$window" python scripts/zonaok_match_cycle.py window --sport he
+            args=(window --sport he)
+            if [[ "$EVENT" == schedule ]]; then args+=(--scheduled-fallback); fi
+            GITHUB_OUTPUT="$window" python scripts/zonaok_match_cycle.py "${args[@]}"
             if ! grep -Fxq 'run=true' "$window"; then
               echo 'run=false' >> "$GITHUB_OUTPUT"
               exit 0
@@ -114,11 +188,29 @@ jobs:
           fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           python rfep/auto_he.py gate --mode "$mode"
+      - name: Preparar dependències Python del lector
+        if: steps.gate.outputs.run == 'true'
+        id: playwright-version
+        run: |
+          python -m pip install 'playwright>=1.55,<2' 'jsonschema>=4.23,<5'
+          echo "version=$(python -m pip show playwright | awk '/^Version:/{print $2}')" >> "$GITHUB_OUTPUT"
+          echo "platform=$( . /etc/os-release; echo "$ID-$VERSION_ID" )" >> "$GITHUB_OUTPUT"
+      - name: Recuperar navegadors Playwright de la memòria cau
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/cache@v4
+        continue-on-error: true
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright-version.outputs.platform }}-${{ steps.playwright-version.outputs.version }}-webkit-v1
       - name: Instal·lar Safari / WebKit només si hi ha feina autoritzada
         if: steps.gate.outputs.run == 'true'
         run: |
-          python -m pip install 'playwright>=1.55,<2' 'jsonschema>=4.23,<5'
-          python -m playwright install --with-deps webkit
+          # Use cached binaries only after an actual offline launch succeeds.
+          if ! timeout 30s python scripts/zonaok_browser_smoke.py webkit; then
+            echo "Browser preflight requires installation; using safe fallback."
+            python -m playwright install --with-deps webkit
+            timeout 30s python scripts/zonaok_browser_smoke.py webkit
+          fi
       - name: Executar bloc acotat i desar progrés
         id: capture
         if: steps.gate.outputs.run == 'true'
@@ -156,6 +248,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- esp/auto-estat.json esp/agenda.json esp/resultats.json esp/directe.json esp/actes.json esp/actes-parcials.json esp/incidencies.json esp/classificacions.json esp/clubs.json esp/plantilles.json esp/jugadors-parcial.json esp/estadistiques.json esp/fitxes-calculades.json esp/estadistiques-calculades.json esp/fitxes-calculades-estat.json
           if [[ -f esp/incidencies-directe.json ]]; then git add -- esp/incidencies-directe.json; fi
+          python3 scripts/zonaok_skip_timestamp_only.py
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'HE: publish validated automatic refresh block'
           for attempt in 1 2 3; do

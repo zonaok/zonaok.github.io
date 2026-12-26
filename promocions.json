@@ -8,7 +8,7 @@
       "startsAt": null,
       "endsAt": null,
       "id": "benvinguda-1",
-      "opening": 3,
+      "opening": 1,
       "kind": "welcome",
       "title": "Com funciona?",
       "message": "Personalitza ZonaOK en tres passos.",
@@ -22,6 +22,12 @@
           "icon": "star",
           "title": "Tria els teus favorits",
           "message": "Escull clubs, equips o jugadors i, si vols, activa les notificacions."
+        },
+        {
+          "icon": "heart",
+          "title": "Pq ZonaOK?",
+          "message": "Per organitzar i planificar-te el tradicional cap de setmana ple d'OK.",
+          "emphasisPrefix": "P"
         },
         {
           "icon": "layers",
@@ -42,10 +48,12 @@
       "dismissText": "Entesos!",
       "opening": 5,
       "title": "Sabies que pots filtrar els partits?",
-      "message": "Amb HC podràs veure els partits d’hoquei a Catalunya i amb HE els de tot l’Estat. Amb Totes, veuràs les dues federacions.",
+      "message": "Amb HC podràs veure els partits d’hoquei a Catalunya, amb HE els de tot l’Estat i amb WS els de World Skate. Amb Totes, veuràs tots els partits.",
       "icon": "layers",
       "buttonText": "Veure els partits",
-      "buttonUrl": "index.html?tab=resultats"
+      "buttonUrl": "index.html?tab=resultats",
+      "image": "zonaok-ajuda-filtres.png",
+      "imageAlt": "Capçalera real de ZonaOK amb els filtres Totes, HC, HE i WS."
     },
     {
       "enabled": true,
@@ -114,30 +122,7 @@
       "icon": "star",
       "buttonText": "Consultar jugadors i rànquings",
       "buttonUrl": "jugadors.html"
-    },
-    {
-      "enabled": true,
-      "startsAt": null,
-      "endsAt": null,
-      "opening": 50,
-      "title": "Veiem que t’agrada!",
-      "message": "Gràcies per fer servir ZonaOK. Ens vols ajudar?",
-      "id": "suport-25",
-      "kind": "support",
-      "bizumPhone": "619793035",
-      "dismissText": "Gràcies!"
-    },
-    {
-      "enabled": true,
-      "startsAt": null,
-      "endsAt": null,
-      "opening": 100,
-      "title": "Gràcies per fer servir ZonaOK!",
-      "message": "Ens vols ajudar a continuar?",
-      "id": "suport-50",
-      "kind": "support",
-      "bizumPhone": "619793035",
-      "dismissText": "Gràcies!"
     }
-  ]
+  ],
+  "welcomeFirstOpen": true
 }

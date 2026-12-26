@@ -15,6 +15,42 @@ def row(mid='151001', league='4789', home='BARÇA', away='CP SANT CELONI'):
             'status':'','venue':'Pista A'}
 
 
+class TestTargetedTerritories(unittest.TestCase):
+    def test_only_pending_regions_and_exact_general_finals(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        now=datetime(2026,12,12,18,0,tzinfo=ZoneInfo('Europe/Madrid'))
+        a={**row(),'iso':'2026-12-12','time':'17:00','competition':'BENJAMI BARCELONA'}
+        b={**a,'matchId':'151002','competition':'BENJAMI GIRONA'}
+        final={**a,'status':'FINAL','homeScore':2,'awayScore':1}
+        self.assertEqual(m.pending_regional_tabs([a,b],[final],now),('GIRONA',))
+        self.assertEqual(m.pending_regional_tabs([a,b],[],now),('BARCELONA','GIRONA'))
+        self.assertEqual(m.pending_regional_tabs([final],[],now),())
+        self.assertEqual(m.pending_regional_tabs([{**a,'time':'17:30'}],[],now),())
+        self.assertEqual(m.pending_regional_tabs([{**a,'competition':'BENJAMI OR 2'}],[],now),m.REGIONAL_TABS)
+        self.assertEqual(m.pending_regional_tabs([],[],now),m.REGIONAL_TABS)
+        self.assertEqual(m.pending_regional_tabs([a],[{**final,'status':'EN JOC'}],now),('BARCELONA',))
+
+
+class TestOverdueScoresAllCategories(unittest.TestCase):
+    def test_calendar_recovery_all_hc_categories(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        now=datetime(2026,12,12,14,0,tzinfo=ZoneInfo('Europe/Madrid'))
+        a={**row(),'iso':'2026-12-12','time':'11:00','competition':'INFANTIL PLATA 7'}
+        b={**a,'matchId':'151002','competition':'OK LIGA'}
+        self.assertEqual(m.base_calendar_targets([a,b],now,days=0,all_categories=True),{'4789':[a]})
+        self.assertEqual(m.base_calendar_targets([a],now,days=0),{})
+        self.assertEqual(m.base_calendar_targets([{**a,'homeScore':2,'awayScore':1}],now,days=0,all_categories=True),{})
+    def test_scoreboard_accepts_full_three_hours(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        now=datetime(2026,12,12,14,0,tzinfo=ZoneInfo('Europe/Madrid'))
+        a={**row(),'iso':'2026-12-12','time':'11:00','status':'FINAL','homeScore':2,'awayScore':1}
+        self.assertTrue(m.urgent_scoreboard_row(a,now))
+        self.assertFalse(m.urgent_scoreboard_row({**a,'time':'10:59'},now))
+
+
 class TestDirecteAccess(unittest.TestCase):
     def test_denial_of_essential_script_stops_capture(self):
         diagnostic={'networkEvidence':[{'kind':'http','status':403,'resource':'script',
@@ -267,6 +303,29 @@ class TestBaseCalendarFallback(unittest.TestCase):
         self.assertEqual(m.base_calendar_scores([self.old],[{**self.official,'status':''}],[self.old])[0]['status'],'')
         self.assertEqual(m.base_calendar_scores([self.old],[{**self.official,'status':'EN JOC'}],[self.old]),[])
 
+    def test_reschedule_without_previous_id(self):
+        old={**self.old,'homeScore':None,'awayScore':None,'status':''}
+        official={**old,'iso':'2027-01-09','time':'12:30','leagueId':'4810','matchId':'152346'}
+        found=m.calendar_schedule_changes([old],[official],[old],self.now)
+        self.assertEqual(len(found),1)
+        prev={'schema':'zonaok-partits-total-v1','season':'2026/2027','matches':[old],'sources':{}}
+        got,_=m.merge_unified(packet('directe',found,at='2026-11-28T20:30:00Z'),prev,'directe')
+        self.assertEqual(len(got['matches']),1)
+        changed=got['matches'][0]
+        self.assertEqual((changed['iso'],changed['time'],changed['matchId']),('2027-01-09','12:30','152346'))
+        self.assertEqual(changed['agendaScheduleChange']['previousIso'],old['iso'])
+        self.assertEqual(changed['agendaScheduleChange']['previousTime'],old['time'])
+
+    def test_reschedule_known_id_and_ambiguity(self):
+        old={**self.old,'leagueId':'4810','matchId':'152346','homeScore':None,'awayScore':None,'status':''}
+        official={**old,'iso':'2027-01-09','time':'12:30'}
+        self.assertEqual(len(m.calendar_schedule_changes([old],[official],[old],self.now)),1)
+        self.assertEqual(m.calendar_schedule_changes([old],[official,official],[old],self.now),[])
+        scored={**old,'homeScore':1,'awayScore':2}
+        self.assertEqual(m.calendar_schedule_changes([scored],[official],[scored],self.now),[])
+        anonymous={**old,'matchId':''}
+        self.assertEqual(m.calendar_schedule_changes([anonymous],[official],[anonymous,{**anonymous,'iso':'2026-12-01'}],self.now),[])
+
     def test_fallback_does_not_replace_concurrent_result(self):
         old={**self.old,'homeScore':3,'awayScore':2,'status':'FINAL'}
         prev={'schema':'zonaok-partits-total-v1','season':'2026/2027','matches':[old],'sources':{}}
@@ -317,5 +376,124 @@ class TestTerritorialCategoryNavigation(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(m.sidebar_capture(after,m.sidebar_fixture_signature(after))[1],
                          'unchanged_without_territorial_header')
         self.assertEqual(m.sidebar_capture({**after,'errors':['Temporada no verificada']}),([], 'unverified_or_empty'))
+
+
+class TestMissingOfficialIdentityRecovery(unittest.TestCase):
+    def setUp(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        self.now=datetime(2026,12,12,23,30,tzinfo=ZoneInfo('Europe/Madrid'))
+        self.old={**row(mid='',league='',home='SE LA SALLE BONANOVA B',away='CH MATARÓ B'),
+                  'iso':'2026-12-12','time':'12:30','competition':'BCN BENJAMÍ PLATA 3',
+                  'homeScore':1,'awayScore':3,'scoreSource':'En directe'}
+        self.known={**row(mid='155303',league='4811',home='SE LA SALLE BONANOVA B',away='MOLLET HC B'),
+                    'iso':'2026-10-24','time':'10:00','competition':'BCN BENJAMÍ PLATA 3',
+                    'homeScore':4,'awayScore':9}
+        self.official={**self.old,'leagueId':'4811','matchId':'155327',
+                       'homeScore':1,'awayScore':3}
+
+    def test_scored_fixture_with_missing_id_is_recovered_by_hourly_target(self):
+        self.assertEqual(m.base_calendar_targets([self.known,self.old],self.now,days=1,all_categories=True),{})
+        got=m.base_calendar_targets([self.known,self.old],self.now,days=1,all_categories=True,
+                                    include_scored_identity=True)
+        self.assertEqual(got,{'4811':[self.old]})
+
+    def test_identity_only_keeps_existing_result_and_provides_exact_acta_link(self):
+        found=m.base_calendar_identities([self.old],[self.official],[self.old,self.known])
+        self.assertEqual(len(found),1)
+        self.assertTrue(found[0]['calendarIdentityOnly'])
+        self.assertIsNone(found[0]['homeScore'])
+        prev={'schema':'zonaok-partits-total-v1','season':'2026/2027',
+              'matches':[self.old,self.known],'sources':{}}
+        got,diag=m.merge_unified(packet('directe',found,at='2026-12-12T22:30:00Z'),prev,'directe')
+        updated=next(x for x in got['matches'] if x['home']=='SE LA SALLE BONANOVA B' and x['away']=='CH MATARÓ B')
+        self.assertEqual((updated['leagueId'],updated['matchId']),('4811','155327'))
+        self.assertEqual((updated['homeScore'],updated['awayScore']),(1,3))
+        self.assertEqual(updated['scoreSource'],'En directe')
+        self.assertEqual(updated['actaUrl'],m.make_match_url('4811','155327'))
+        self.assertEqual(diag['updated'],1)
+
+    def test_identity_recovery_does_not_replace_scored_or_invent_unscored_result(self):
+        # The existing live scoreboard is authoritative for its own score.
+        official={**self.official,'homeScore':8,'awayScore':1,'status':'FINAL'}
+        self.assertEqual(m.base_calendar_scores([self.old],[official],[self.old]),[])
+        recovered=m.base_calendar_identities([self.old],[official],[self.old])
+        self.assertEqual(len(recovered),1)
+        self.assertIsNone(recovered[0]['homeScore'])
+        self.assertEqual(recovered[0]['status'],'')
+        # When FECAPA only provides an ID without a score, the result stays
+        # absent; an acta can be looked up later but is not fabricated.
+        blank={**self.old,'homeScore':None,'awayScore':None,'scoreSource':''}
+        unscored={**self.official,'homeScore':None,'awayScore':None}
+        found=m.base_calendar_identities([blank],[unscored],[blank])
+        self.assertEqual(len(found),1)
+        prev={'schema':'zonaok-partits-total-v1','season':'2026/2027',
+              'matches':[blank],'sources':{}}
+        got,_=m.merge_unified(packet('directe',found,at='2026-12-12T22:30:00Z'),prev,'directe')
+        self.assertEqual((got['matches'][0]['homeScore'],got['matches'][0]['awayScore']),(None,None))
+        self.assertEqual(got['matches'][0]['matchId'],'155327')
+
+    def test_no_id_attached_when_calendar_or_catalog_is_ambiguous(self):
+        self.assertEqual(m.base_calendar_identities([self.old],[self.official,self.official],[self.old]),[])
+        self.assertEqual(m.base_calendar_identities([self.old],[self.official],[self.old,dict(self.old)]),[])
+        conflicting={**self.known,'leagueId':'4811','matchId':'155327'}
+        self.assertEqual(m.base_calendar_identities([self.old],[self.official],[self.old,conflicting]),[])
+
+    def test_identity_only_never_overwrites_existing_verified_id(self):
+        old={**self.old,'leagueId':'4811','matchId':'155320',
+             'actaState':'available','actaUrl':m.make_match_url('4811','155320')}
+        self.assertEqual(m.base_calendar_identities([old],[self.official],[old]),[])
+
+
+
+class TestUniqueAnonymousReschedule(unittest.TestCase):
+    def setUp(self):
+        from datetime import datetime
+        from zoneinfo import ZoneInfo
+        self.now=datetime(2026,12,12,23,30,tzinfo=ZoneInfo('Europe/Madrid'))
+        self.old={**row(mid='',league='',home='CP MONTESQUIU',away='AHC ANDORRA B'),
+                  'iso':'2026-12-12','time':'12:45','competition':'ALEVÍ PLATA 1'}
+        self.official={**self.old,'iso':'2027-01-09','time':'12:30',
+                       'competition':'ALEVÍ PLATA 8','leagueId':'4790'}
+
+    def test_confirmed_unique_pair_can_change_date_without_id_or_score(self):
+        found=m.calendar_anonymous_schedule_changes([self.old],[self.official],
+                                                    [self.old],self.now,'4790')
+        self.assertEqual(len(found),1)
+        self.assertEqual(found[0]['calendarScheduleChange']['proof'],
+                         'unique-official-calendar-pair-no-idp')
+        prev={'schema':'zonaok-partits-total-v1','season':'2026/2027',
+              'matches':[self.old],'sources':{}}
+        got,counts=m.merge_unified(packet('directe',found,at='2026-12-12T22:42:00Z'),prev,'directe')
+        updated=got['matches'][0]
+        self.assertEqual((updated['iso'],updated['time']),('2027-01-09','12:30'))
+        self.assertEqual((updated['leagueId'],updated['matchId']),('',''))
+        self.assertEqual((updated['homeScore'],updated['awayScore']),(None,None))
+        self.assertEqual(updated['agendaScheduleChange']['previousIso'],'2026-12-12')
+        self.assertEqual(counts['updated'],1)
+
+    def test_anonymous_change_requires_unique_pair_and_same_family(self):
+        self.assertEqual(m.calendar_anonymous_schedule_changes([self.old],[self.official],
+                                                               [self.old,dict(self.old)],self.now,'4790'),[])
+        self.assertEqual(m.calendar_anonymous_schedule_changes([self.old],[self.official,self.official],
+                                                               [self.old],self.now,'4790'),[])
+        wrong={**self.official,'competition':'JÚNIOR PLATA 8'}
+        self.assertEqual(m.calendar_anonymous_schedule_changes([self.old],[wrong],
+                                                               [self.old],self.now,'4790'),[])
+        wrong={**self.official,'leagueId':'4789'}
+        self.assertEqual(m.calendar_anonymous_schedule_changes([self.old],[wrong],
+                                                               [self.old],self.now,'4790'),[])
+
+    def test_no_anonymous_change_with_score_or_provisional_schedule(self):
+        scored={**self.old,'homeScore':2,'awayScore':1}
+        self.assertEqual(m.calendar_anonymous_schedule_changes([scored],[self.official],
+                                                               [scored],self.now,'4790'),[])
+        zero={**self.official,'time':'00:00'}
+        self.assertEqual(m.calendar_anonymous_schedule_changes([self.old],[zero],
+                                                               [self.old],self.now,'4790'),[])
+        played={**self.official,'iso':'2026-12-11'}
+        self.assertEqual(m.calendar_anonymous_schedule_changes([self.old],[played],
+                                                               [self.old],self.now,'4790'),[])
+
 
 if __name__=='__main__':unittest.main()

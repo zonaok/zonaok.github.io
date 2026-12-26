@@ -842,18 +842,19 @@ def base_category(value):
     return bool(re.search(r'\b(?:PREBENJAMI|BENJAMI|PB INICIACIO|PRE BENJAMI)\b',norm(value)))
 
 
-def base_fixture_key(row):
-    return (row.get('iso'),row.get('time'),norm(row.get('home')),norm(row.get('away')))
+def base_fixture_key(row, competition=None):
+    comp=competition or row.get('competition')
+    return (row.get('iso'),row.get('time'),fixture_team_key(row.get('home'),comp),fixture_team_key(row.get('away'),comp))
 
 
-def base_calendar_targets(rows,now,standings=None,days=1):
+def base_calendar_targets(rows,now,standings=None,days=1,*,all_categories=False,include_scored_identity=False):
     """Only existing, overdue fixtures; infer a league solely from an exact,
     unique competition-to-official-ID relation in the published catalog."""
     local=now.astimezone(ZoneInfo('Europe/Madrid'))
     by_comp={}
     for r in rows:
         lid=clean(r.get('leagueId'));mid=clean(r.get('matchId'))
-        if lid and mid and base_category(r.get('competition')):
+        if lid and mid and (all_categories or base_category(r.get('competition'))):
             by_comp.setdefault(norm(r.get('competition')),set()).add(lid)
     # Exact official standings group + both teams can identify a missing liga
     # without guessing or treating the route itself as fixture evidence.
@@ -861,19 +862,21 @@ def base_calendar_targets(rows,now,standings=None,days=1):
     known_groups={}
     for g in groups.values():
         lid=clean(g.get('leagueId'))
-        if not re.fullmatch(r'\d{4,6}',lid) or not base_category(g.get('name')):continue
-        known_groups.setdefault(norm(g.get('name')),[]).append((lid,{norm(t.get('team')) for t in g.get('standings',[])}))
+        if not re.fullmatch(r'\d{4,6}',lid) or not (all_categories or base_category(g.get('name'))):continue
+        known_groups.setdefault(norm(g.get('name')),[]).append((lid,{fixture_team_key(t.get('team'),g.get('name')) for t in g.get('standings',[])}))
     pending={}
     for r in rows:
-        if not base_category(r.get('competition')) or score_tuple(r):continue
+        if (not all_categories and not base_category(r.get('competition'))):continue
+        if score_tuple(r) and not (include_scored_identity and not clean(r.get('matchId'))):continue
+        if all_categories and norm(r.get('competition')).startswith('OK LIGA'):continue
         if re.search(r'AJORN|APLAZ|SUSP|CANCEL|ANUL|EN JOC|EN DIRECT|LIVE|PLAYING',norm(r.get('status'))):continue
         try:kickoff=datetime.strptime(r['iso']+' '+r['time'],'%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Europe/Madrid'))
         except (KeyError,ValueError,TypeError):continue
-        if not local.date()-timedelta(days=days)<=kickoff.date()<=local.date() or local-kickoff<timedelta(minutes=150):continue
+        if not local.date()-timedelta(days=days)<=kickoff.date()<=local.date() or local-kickoff<timedelta(minutes=120):continue
         name=norm(r.get('competition'))
         lids=by_comp.get(name,set())
         if not lids:
-            teams={norm(r.get('home')),norm(r.get('away'))}
+            teams={fixture_team_key(r.get('home'),r.get('competition')),fixture_team_key(r.get('away'),r.get('competition'))}
             lids={lid for lid,members in known_groups.get(name,[]) if len(teams)==2 and teams<=members}
         lid=clean(r.get('leagueId'))
         if lid and lids and lid not in lids:continue
@@ -891,9 +894,10 @@ def base_calendar_scores(targets,accepted,all_fixtures):
     calendar phase. No final status is fabricated from a numeric score."""
     out=[]
     for old in targets:
+        if score_tuple(old):continue  # a scored fixture needs only its IDP; never overwrite its result
         key=base_fixture_key(old)
         if sum(base_fixture_key(r)==key for r in all_fixtures)!=1:continue
-        found=[r for r in accepted if base_fixture_key(r)==key and score_tuple(r)
+        found=[r for r in accepted if base_fixture_key(r,old.get('competition'))==key and score_tuple(r)
                and (not old.get('leagueId') or clean(old['leagueId'])==clean(r.get('leagueId')))
                and (not old.get('matchId') or clean(old['matchId'])==clean(r.get('matchId')))]
         if len(found)!=1:continue
@@ -909,14 +913,116 @@ def base_calendar_scores(targets,accepted,all_fixtures):
     return out
 
 
-async def collect_base_calendar_fallback(ctx,diagnostic):
+
+def base_calendar_identities(targets, accepted, all_fixtures):
+    """Attach ONLY the official liga+IDP to a uniquely verified known fixture.
+
+    Never infer a score/final from a calendar ID. Existing direct scores must
+    remain untouched; new IDP is also useful if an acta appears later.
+    """
+    out=[]
+    for old in targets:
+        if clean(old.get('matchId')) or old.get('actaState')=='available':continue
+        key=base_fixture_key(old)
+        if sum(base_fixture_key(x)==key for x in all_fixtures)!=1:continue
+        candidates=[r for r in accepted
+                    if clean(r.get('leagueId')) and clean(r.get('matchId'))
+                    and base_fixture_key(r,old.get('competition'))==key
+                    and (not clean(old.get('leagueId')) or clean(old['leagueId'])==clean(r['leagueId']))]
+        if len(candidates)!=1:continue
+        official=candidates[0]
+        lid,mid=clean(official['leagueId']),clean(official['matchId'])
+        if any(x is not old and clean(x.get('leagueId'))==lid and clean(x.get('matchId'))==mid for x in all_fixtures):
+            continue
+        if not score_tuple(old) and score_tuple(official):
+            continue  # base_calendar_scores handles this scored case instead
+        out.append({**official,'competition':old['competition'],'home':old['home'],'away':old['away'],
+                    'homeScore':None,'awayScore':None,'status':'','calendarIdentityOnly':True})
+    return out
+
+
+def calendar_schedule_changes(targets, accepted, all_fixtures, now):
+    """Only unplayed, uniquely identified fixtures from a verified calendar."""
+    def pair(r, comp=None):
+        comp=comp or r.get('competition')
+        return (fixture_team_key(r.get('home'),comp),fixture_team_key(r.get('away'),comp))
+    out=[]
+    for old in targets:
+        if score_tuple(old) or old.get('actaState')=='available' or re.search(r'FINAL|ACABAT|ACABADO|FINISHED|EN JOC|EN DIRECT|LIVE|PLAYING',norm(old.get('status'))):continue
+        lid,mid=clean(old.get('leagueId')),clean(old.get('matchId'))
+        candidates=[r for r in accepted if pair(r,old.get('competition'))==pair(old) and (not lid or clean(r.get('leagueId'))==lid) and (not mid or clean(r.get('matchId'))==mid)]
+        if len(candidates)!=1:continue
+        r=candidates[0]
+        if not mid and sum(norm(x.get('competition'))==norm(old.get('competition')) and pair(x)==pair(old) for x in all_fixtures)!=1:continue
+        if not r.get('leagueId') or not r.get('matchId') or score_tuple(r) or r.get('time')=='00:00':continue
+        if re.search(r'AJORN|APLAZ|SUSP|CANCEL|ANUL|FINAL|ACABAT|ACABADO|EN JOC|EN DIRECT|LIVE|PLAYING',norm(r.get('status'))):continue
+        if (r['iso'],r['time'])==(old['iso'],old['time']):continue
+        try:new=datetime.strptime(r['iso']+' '+r['time'],'%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Europe/Madrid'))
+        except (ValueError,TypeError,KeyError):continue
+        if new<=now:continue
+        if any(x is not old and ((clean(x.get('leagueId')),clean(x.get('matchId')))==(clean(r['leagueId']),clean(r['matchId'])) or (base_fixture_key(x)==base_fixture_key(r,old.get('competition')))) for x in all_fixtures):continue
+        out.append({**r,'competition':old['competition'],'home':old['home'],'away':old['away'],
+                    'calendarScheduleChange':{'previousIso':old['iso'],'previousTime':old['time'],'proof':'exact' if mid and lid else 'unique-season-pair'}})
+    return out
+
+
+
+def calendar_anonymous_schedule_changes(targets, official_rows, catalog, now, league):
+    """Update an unplayed fixture from a unique official schedule without IDP.
+
+    Never invent a match ID or score. Require a unique exact ordered team
+    pair in the entire existing season and the observed league calendar,
+    matching age/category family even when group numbers are rearranged.
+    """
+    def pair(r):
+        return (norm(r.get('home')),norm(r.get('away')))
+    def family(v):
+        return re.sub(r'\s+\d+$','',norm(v))
+    local_now=now.astimezone(ZoneInfo('Europe/Madrid'))
+    out=[]
+    for old in targets:
+        if (clean(old.get('matchId')) or score_tuple(old) or old.get('actaState')=='available'
+                or re.search(r'FINAL|ACABAT|ACABADO|FINISHED|EN JOC|EN DIRECT|LIVE|PLAYING|AJORN|APLAZ|SUSP|CANCEL|ANUL',norm(old.get('status')))):
+            continue
+        if sum(pair(x)==pair(old) for x in catalog)!=1:continue
+        found=[x for x in official_rows if pair(x)==pair(old)]
+        if len(found)!=1:continue
+        current=found[0]
+        if (clean(current.get('leagueId'))!=str(league) or clean(current.get('matchId'))
+                or score_tuple(current) or not family(old.get('competition'))
+                or family(old.get('competition'))!=family(current.get('competition'))
+                or not check_iso(current.get('iso')) or not check_time(current.get('time'))
+                or current.get('time')=='00:00'
+                or re.search(r'AJORN|APLAZ|SUSP|CANCEL|ANUL|EN JOC|EN DIRECT|LIVE|PLAYING',norm(current.get('status')))):
+            continue
+        if (current['iso'],current['time'])==(old.get('iso'),old.get('time')):continue
+        try:
+            new=datetime.strptime(current['iso']+' '+current['time'],'%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Europe/Madrid'))
+        except (ValueError,TypeError):continue
+        if new<=local_now:continue
+        if any(x is not old and (x.get('iso'),x.get('time'))==(current['iso'],current['time'])
+               and pair(x)==pair(old) for x in catalog):continue
+        out.append({**old,'iso':current['iso'],'time':current['time'],
+                    'calendarAnonSchedule':True,
+                    'calendarScheduleChange':{'previousIso':old['iso'],'previousTime':old['time'],
+                        'proof':'unique-official-calendar-pair-no-idp',
+                        'officialLeagueId':str(league),'officialCompetition':current['competition']}})
+    return out
+
+
+async def collect_base_calendar_fallback(ctx,diagnostic,primary_rows=()):
     """Bounded rotating calendar scan in the existing En directe cycle.
     Never block a valid general/territorial capture on a calendar error."""
     rows=load_unified(CANONICAL)['matches']
     now=datetime.now(ZoneInfo('Europe/Madrid'))
     try:standings=json.loads(Path('zonaok-classificacions.json').read_text(encoding='utf-8'))
     except (OSError,ValueError):standings={}
-    targets=base_calendar_targets(rows,now,standings,days=7)
+    urgent=os.environ.get('ZONAOK_URGENT_LIVE')=='1'
+    # Do not revisit a fixture already resolved by this same primary capture.
+    resolved={base_fixture_key(r) for r in primary_rows if score_tuple(r) and re.search(r'\b(FINAL|FINALITZAT|FINALIZADO|ACABAT|ACABADO)\b',norm(r.get('status')))}
+    targets=base_calendar_targets(rows,now,standings,days=0 if urgent else 7,all_categories=True,include_scored_identity=True)
+    targets={lid:[r for r in pending if base_fixture_key(r) not in resolved or not clean(r.get('matchId'))] for lid,pending in targets.items()}
+    targets={lid:pending for lid,pending in targets.items() if pending}
     ids=sorted(targets,key=lambda k:(-len(targets[k]),int(k)))
     if not ids:return []
     # Rotate through all candidate leagues, with at most four requests per
@@ -928,10 +1034,20 @@ async def collect_base_calendar_fallback(ctx,diagnostic):
     others=[lid for lid in ids if lid not in priority]
     def rotate(pool,n):
         if not pool:return []
-        offset=(int(now.timestamp())//600*max(n,1))%len(pool)
+        # Match the five-minute Live cadence; advance the bounded batch on each turn.
+        offset=(int(now.timestamp())//300*max(n,1))%len(pool)
         return (pool+pool)[offset:offset+min(n,len(pool))]
-    selected=rotate(priority,3 if others else 4)
-    selected+=rotate(others,4-len(selected))
+    limit=2 if urgent else 4
+    # Today's overdue anonymous fixtures take the first slots. Repeated
+    # failures rotate to another league on the next five-minute tick.
+    today=now.date().isoformat()
+    needs_score=[lid for lid in ids if any(r.get('iso')==today and not clean(r.get('matchId')) and not score_tuple(r) for r in targets[lid])]
+    needs_identity=[lid for lid in ids if lid not in needs_score and any(r.get('iso')==today and not clean(r.get('matchId')) for r in targets[lid])]
+    selected=rotate(needs_score,limit)
+    selected+=rotate(needs_identity,limit-len(selected))
+    for pool in (priority,others):
+        remaining=[lid for lid in pool if lid not in selected]
+        selected+=rotate(remaining,limit-len(selected))
     reports={}
     async def read_one(lid):
         page=await ctx.new_page()
@@ -943,7 +1059,25 @@ async def collect_base_calendar_fallback(ctx,diagnostic):
             data=await page.evaluate(JS_CALENDAR,lid)
             accepted,meta=verified_league_rows(lid,data['rows'],[])
             recovered=base_calendar_scores(targets[lid],accepted,rows)
-            reports[lid]={'status':meta['status'],'pending':len(targets[lid]),'officialRows':len(accepted),
+            recovered.extend(base_calendar_identities(targets[lid],accepted,rows))
+            # A stable official ID permits a fixture-level schedule update even
+            # if unrelated rows lack IDs. For anonymous fixtures, require full
+            # calendar coverage or an unambiguous pair among ALL extracted rows.
+            if not meta['foreignRows'] and meta['seenLeagueIds']==[str(lid)]:
+                def pair_key(r, comp):
+                    return (fixture_team_key(r.get('home'),comp),fixture_team_key(r.get('away'),comp))
+                schedule_targets=[old for old in targets[lid] if old.get('matchId') or meta['verified'] or sum(pair_key(raw,old.get('competition'))==pair_key(old,old.get('competition')) for raw in data['rows'])==1]
+                recovered.extend(calendar_schedule_changes(schedule_targets,accepted,rows,now))
+                recovered.extend(calendar_anonymous_schedule_changes(targets[lid],data['rows'],rows,now,lid))
+            # Report only the relevant fixture evidence, not the whole calendar.
+            target_evidence=[]
+            for old in targets[lid]:
+                comp=old.get('competition')
+                def same_pair(raw):
+                    return all(fixture_team_key(raw.get(side),comp)==fixture_team_key(old.get(side),comp) for side in ('home','away'))
+                target_evidence.append({'target':{k:old.get(k) for k in ('iso','time','competition','home','away','leagueId','matchId')},
+                    'calendarCandidates':[{k:raw.get(k) for k in ('iso','time','competition','home','away','leagueId','matchId','status','homeScore','awayScore')} for raw in data['rows'] if same_pair(raw)][:8]})
+            reports[lid]={'targetEvidence':target_evidence,'status':meta['status'],'pending':len(targets[lid]),'officialRows':len(accepted),
                 'rawRows':len(data['rows']),'recovered':len(recovered),'explicitFinals':sum(r['status']=='FINAL' for r in recovered)}
             if not recovered:
                 info=await page.evaluate(JS_DOM_DIAGNOSTIC)
@@ -1056,6 +1190,34 @@ def require_directe_access(diagnostic):
                               '; captura aturada sense modificar resultats')
 
 
+REGIONAL_TABS = ('BARCELONA','LLEIDA','TARRAGONA','GIRONA')
+
+def pending_regional_tabs(fixtures, general_rows, now):
+    """Skip a region only when every unresolved target can be safely routed.
+    A verified exact final in the general capture needs no second lookup.
+    Unknown region, ambiguous identity or missing catalogue: retain all tabs.
+    """
+    from zonaok_match_cycle import hc_capture_due
+    if not fixtures:
+        return REGIONAL_TABS
+    due = [r for r in fixtures if hc_capture_due([r],now)[0]]
+    needed = set()
+    for r in due:
+        # Exact official identifiers are the only evidence for skipping a
+        # pending target already satisfied by the general scoreboard.
+        lid,mid=clean(r.get('leagueId')),clean(r.get('matchId'))
+        if lid and mid:
+            found=[v for v in general_rows if clean(v.get('leagueId'))==lid and clean(v.get('matchId'))==mid]
+            if len(found)==1 and re.search(r'\b(FINAL|FINALITZAT|FINALIZADO|ACABAT|ACABADO)\b',norm(found[0].get('status'))) and score_tuple(found[0]):
+                continue
+        label=norm(r.get('competition'))
+        regions={region for region in REGIONAL_TABS if re.search(r'\b'+region+r'\b',label)}
+        if len(regions)!=1:
+            return REGIONAL_TABS
+        needed.update(regions)
+    return tuple(region for region in REGIONAL_TABS if region in needed)
+
+
 async def collect_directe(ctx,args,diagnostic):
     page=await ctx.new_page()
     try:
@@ -1111,7 +1273,15 @@ async def collect_directe(ctx,args,diagnostic):
         territories={'GENERAL':{'status':'verified',**data['counts']}}
         # One browser and one publication; the four official regional tabs
         # expose Benjamí/Prebenjamí omitted by the general federation tab.
-        for territory in ('BARCELONA','LLEIDA','TARRAGONA','GIRONA'):
+        selected_regions=REGIONAL_TABS
+        if os.environ.get('ZONAOK_URGENT_LIVE')=='1':
+            try:
+                catalog=load_unified(CANONICAL)
+                selected_regions=pending_regional_tabs(catalog['matches'],all_rows,datetime.now(ZoneInfo('Europe/Madrid')))
+            except (OSError,ValueError,TypeError,KeyError,ImportError) as exc:
+                diagnostic['warnings'].append('Filtre territorial: '+type(exc).__name__)
+        diagnostic['regionalSelection']={'selected':list(selected_regions),'skipped':[r for r in REGIONAL_TABS if r not in selected_regions]}
+        for territory in selected_regions:
             try:
                 # Match the visible navigation label, not a badge in the match list.
                 tabs=[]
@@ -1168,14 +1338,12 @@ async def collect_directe(ctx,args,diagnostic):
             rows=[r for r in rows if urgent_scoreboard_row(r,now)]
         diagnostic['selectionWindow']['accepted']=len(rows)
         diagnostic['selectionWindow']['acceptedWithScores']=sum(score_tuple(r) for r in rows)
-        diagnostic['territoriesNeedingRecovery']=[k for k in ('BARCELONA','LLEIDA','TARRAGONA','GIRONA') if territories.get(k,{}).get('status')!='verified']
+        diagnostic['territoriesNeedingRecovery']=[k for k in selected_regions if territories.get(k,{}).get('status')!='verified']
         require_directe_access(diagnostic)
         try:
             # Keep the primary capture intact; calendar fallback only fills
             # unresolved exact fixtures and is never allowed to replace a score.
-            if os.environ.get('ZONAOK_URGENT_LIVE')!='1':
-                rows.extend(await asyncio.wait_for(collect_base_calendar_fallback(ctx,diagnostic),timeout=35))
-            else:diagnostic['baseCalendarFallback']={'deferred':'historical_recovery_outside_urgent_cycle'}
+            rows.extend(await asyncio.wait_for(collect_base_calendar_fallback(ctx,diagnostic,rows),timeout=25 if os.environ.get('ZONAOK_URGENT_LIVE')=='1' else 35))
         except Exception as exc:
             diagnostic['warnings'].append('Calendaris base: '+type(exc).__name__)
         require_directe_access(diagnostic)
@@ -1332,9 +1500,17 @@ def score_tuple(r):
     return a is not None and b is not None and all(isinstance(x,int) and not isinstance(x,bool) for x in (a,b))
 
 
+def fixture_team_key(value, competition):
+    """Explicit user-confirmed alias scoped to FEM11 Plata, not other teams."""
+    name=norm(value)
+    if norm(competition)=='FEM 11 PLATA' and name=='ESC IGUALADA FEMENI HCP':
+        return 'IGUALADA FEMENI HCP'
+    return name
+
+
 def same_fixture(a,b):
     return a.get('iso')==b.get('iso') and a.get('time')==b.get('time') and \
-        norm(a.get('home'))==norm(b.get('home')) and norm(a.get('away'))==norm(b.get('away')) and \
+        fixture_team_key(a.get('home'),a.get('competition'))==fixture_team_key(b.get('home'),b.get('competition')) and fixture_team_key(a.get('away'),a.get('competition'))==fixture_team_key(b.get('away'),b.get('competition')) and \
         (not a.get('competition') or not b.get('competition') or norm(a['competition'])==norm(b['competition']))
 
 
@@ -1554,7 +1730,7 @@ def urgent_scoreboard_row(r,now):
     if re.search(r'AJORN|APLAZ|SUSP|CANCEL|ANUL',status):return False
     if re.search(r'EN JOC|EN DIRECT|LIVE|PLAYING|PERIODE|PERIODO|DESCANS',status):
         return timedelta(0)<=elapsed<=timedelta(hours=6)
-    return timedelta(0)<=elapsed<=timedelta(minutes=165) and bool(score_tuple(r))
+    return timedelta(0)<=elapsed<=timedelta(minutes=180) and bool(score_tuple(r))
 
 def direct_live_window(r,now=None):
     now=(now or datetime.now(ZoneInfo('Europe/Madrid'))).astimezone(ZoneInfo('Europe/Madrid'))
@@ -1785,6 +1961,40 @@ def merge_unified(packet,previous,mode):
                 old['actaState']='available' if r.get('actaState')=='available' else 'pending'
             old['actaCheckedAt']=r['actaCheckedAt'];counts['updated']+=1
             continue
+        change=r.get('calendarScheduleChange') if mode=='directe' else None
+        if change and r.get('calendarAnonSchedule'):
+            old_slot={**r,'iso':change['previousIso'],'time':change['previousTime']}
+            candidates=[i for i,x in enumerate(rows) if same_fixture(x,old_slot)]
+            if len(candidates)!=1:counts['unchanged']+=1;continue
+            idx=candidates[0];old=rows[idx]
+            if (change.get('proof')!='unique-official-calendar-pair-no-idp'
+                    or clean(old.get('matchId')) or score_tuple(old) or old.get('actaState')=='available'
+                    or re.search(r'FINAL|ACABAT|ACABADO|FINISHED|EN JOC|EN DIRECT|LIVE|PLAYING|AJORN|APLAZ|SUSP|CANCEL|ANUL',norm(old.get('status')))
+                    or sum((norm(x.get('home')),norm(x.get('away')))==(norm(old.get('home')),norm(old.get('away'))) for x in rows)!=1
+                    or any(x is not old and (x.get('iso'),x.get('time'),norm(x.get('home')),norm(x.get('away')))==
+                           (r.get('iso'),r.get('time'),norm(r.get('home')),norm(r.get('away'))) for x in rows)
+                    or not re.fullmatch(r'\d{4,6}',str(change.get('officialLeagueId','')))):
+                counts['unchanged']+=1;continue
+            try:new=datetime.strptime(r['iso']+' '+r['time'],'%Y-%m-%d %H:%M').replace(tzinfo=ZoneInfo('Europe/Madrid'))
+            except (KeyError,ValueError,TypeError):counts['unchanged']+=1;continue
+            if new<=timestamp.astimezone(ZoneInfo('Europe/Madrid')):
+                counts['unchanged']+=1;continue
+            old.update(iso=r['iso'],time=r['time'],lastAgendaAt=packet['capturedAt'],
+                       lastDirecteAt=packet['capturedAt'],directScheduleHoldAt=packet['capturedAt'],
+                       directSchedulePrevious={'iso':change['previousIso'],'time':change['previousTime']},
+                       agendaScheduleChange={**change,'capturedAt':packet['capturedAt']})
+            rows[idx]=canonicalize(old);counts['updated']+=1
+            continue
+        if change:
+            old_slot={**r,'iso':change['previousIso'],'time':change['previousTime']}
+            candidates=[i for i,x in enumerate(rows) if same_fixture(x,old_slot) and all(not clean(x.get(k)) or clean(x.get(k))==clean(r.get(k)) for k in ('leagueId','matchId'))]
+            if len(candidates)!=1:counts['unchanged']+=1;continue
+            idx=candidates[0];old=rows[idx]
+            if score_tuple(old) or old.get('actaState')=='available' or re.search(r'FINAL|ACABAT|ACABADO|FINISHED|EN JOC|EN DIRECT|LIVE|PLAYING',norm(old.get('status'))):counts['unchanged']+=1;continue
+            if any(old.get(k) and check_when(old[k])>timestamp for k in ('lastAgendaAt','lastDirecteAt','directScheduleHoldAt')):counts['unchanged']+=1;continue
+            if len(calendar_schedule_changes([old],[r],rows,timestamp))!=1:counts['unchanged']+=1;continue
+            old.update(iso=r['iso'],time=r['time'],leagueId=r['leagueId'],matchId=r['matchId'],status=clean(r.get('status')),lastAgendaAt=packet['capturedAt'],agendaScheduleChange={**change,'capturedAt':packet['capturedAt']})
+            rows[idx]=canonicalize(old);counts['updated']+=1;continue
         idx=match_index(rows,r,mode,alias_index,standing_aliases)
         if idx is None:
             if mode!='agenda':
@@ -1795,12 +2005,25 @@ def merge_unified(packet,previous,mode):
                 continue
             rows.append(canonicalize(r));counts['new']+=1;continue
         old=rows[idx]
+        if mode=='directe' and r.get('calendarIdentityOnly'):
+            # No fixture identity guess: same kickoff, both team names, and a
+            # unique match in this catalog. Never rewrite a score or status.
+            lid,mid=clean(r.get('leagueId')),clean(r.get('matchId'))
+            if (not lid or not mid or clean(old.get('matchId'))
+                    or base_fixture_key(old)!=base_fixture_key(r)
+                    or (clean(old.get('leagueId')) and clean(old['leagueId'])!=lid)
+                    or any(x is not old and clean(x.get('leagueId'))==lid
+                           and clean(x.get('matchId'))==mid for x in rows)):
+                counts['unchanged']+=1;continue
+            old.update(leagueId=lid,matchId=mid,lastDirecteAt=packet['capturedAt'])
+            rows[idx]=canonicalize(old);counts['updated']+=1
+            continue
         if mode=='directe' and os.environ.get('ZONAOK_URGENT_LIVE')=='1' and re.search(r'\b(FINAL|FINALITZAT|FINALIZADO|ACABAT|ACABADO|FINISHED|FULL TIME)\b',norm(old.get('status'))) and score_tuple(old):
             from zonaok_live_finals import just_finished
             if not just_finished(old,timestamp) and score_tuple(old)==score_tuple(r):
                 counts['unchanged']+=1;continue
         if mode=='directe' and r.get('calendarFallback'):
-            if score_tuple(old) or base_fixture_key(old)!=base_fixture_key(r) or not base_category(old.get('competition')) or not score_tuple(r) or any(clean(old.get(k)) and clean(old.get(k))!=clean(r.get(k)) for k in ('leagueId','matchId')):
+            if score_tuple(old) or base_fixture_key(old)!=base_fixture_key(r) or not score_tuple(r) or any(clean(old.get(k)) and clean(old.get(k))!=clean(r.get(k)) for k in ('leagueId','matchId')):
                 counts['unchanged']+=1;continue
         # A confirmed official acta cannot be overwritten by agenda or live scores.
         if old.get("scoreSource")=="FECAPA:acta_oficial" and old.get("actaState")=="available" and score_tuple(old):

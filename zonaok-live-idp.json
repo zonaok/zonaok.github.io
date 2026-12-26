@@ -223,18 +223,182 @@
       "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146412"
     },
     {
+      "leagueId": "4774",
+      "matchId": "146403",
       "iso": "2026-12-10",
       "time": "21:45",
       "competition": "NACIONAL CATALANA MASCULINA",
       "home": "GIRONA CLUB HOQUEI",
       "away": "HOQUEI CLUB CASTELLAR",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146403"
+    },
+    {
+      "leagueId": "4775",
+      "matchId": "146654",
+      "iso": "2026-12-12",
+      "time": "18:00",
+      "competition": "NACIONAL CATALANA FEMENINA",
+      "home": "CLUB ESPORTIU OLESA PATÍ",
+      "away": "CH OLOT",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146654"
+    },
+    {
+      "leagueId": "4775",
+      "matchId": "146659",
+      "iso": "2026-12-12",
+      "time": "18:15",
+      "competition": "NACIONAL CATALANA FEMENINA",
+      "home": "IGUALADA FEMENÍ GRUPO GUZMÁN",
+      "away": "CLUB PATÍ VILA-SANA",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146659"
+    },
+    {
       "leagueId": "4774",
-      "matchId": "146403",
+      "matchId": "146420",
+      "iso": "2026-12-12",
+      "time": "19:00",
+      "competition": "NACIONAL CATALANA MASCULINA",
+      "home": "CE ARENYS DE MUNT SOLARTRADEX",
+      "away": "HOQUEI CLUB CASTELLAR",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146420"
+    },
+    {
+      "leagueId": "4774",
+      "matchId": "146417",
+      "iso": "2026-12-12",
+      "time": "19:00",
+      "competition": "NACIONAL CATALANA MASCULINA",
+      "home": "UEH BARBERÀ",
+      "away": "CLUB HOQUEI CADÍ",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146417"
+    },
+    {
+      "leagueId": "4774",
+      "matchId": "146416",
+      "iso": "2026-12-12",
+      "time": "19:30",
+      "competition": "NACIONAL CATALANA MASCULINA",
+      "home": "HOQUEI CLUB RIPOLL",
+      "away": "CLUB PATÍ VOLTREGÀ - MASIES",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146416"
+    },
+    {
+      "leagueId": "4774",
+      "matchId": "146418",
+      "iso": "2026-12-12",
+      "time": "20:00",
+      "competition": "NACIONAL CATALANA MASCULINA",
+      "home": "GIRONA CLUB HOQUEI",
+      "away": "CAPELLADES",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146418"
+    },
+    {
+      "leagueId": "4775",
+      "matchId": "146657",
+      "iso": "2026-12-12",
+      "time": "21:00",
+      "competition": "NACIONAL CATALANA FEMENINA",
+      "home": "ROTOTANK BIGUES I RIELLS",
+      "away": "CH CALDES RECAM LÀSER",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146657"
+    },
+    {
+      "leagueId": "4774",
+      "matchId": "146415",
+      "iso": "2026-12-13",
+      "time": "12:00",
+      "competition": "NACIONAL CATALANA MASCULINA",
+      "home": "VICIO PHC SANT CUGAT",
+      "away": "JOIERIA MONER SANT RAMON",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146415"
+    },
+    {
+      "leagueId": "4775",
+      "matchId": "146655",
+      "iso": "2026-12-13",
+      "time": "13:45",
+      "competition": "NACIONAL CATALANA FEMENINA",
+      "home": "FENIE ENERGIA CERDANYOLA CCH",
+      "away": "OXFORD HC SALT",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146655"
+    },
+    {
+      "leagueId": "4775",
+      "matchId": "146653",
+      "iso": "2026-12-13",
+      "time": "13:50",
+      "competition": "NACIONAL CATALANA FEMENINA",
+      "home": "VICIO PHC SANT CUGAT",
+      "away": "GENERALI HC PALAU",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146653"
+    },
+    {
+      "leagueId": "4774",
+      "matchId": "146414",
+      "iso": "2026-12-13",
+      "time": "17:45",
+      "competition": "NACIONAL CATALANA MASCULINA",
+      "home": "BARÇA",
+      "away": "CLUB PATÍ BELL-LLOC",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146414"
+    },
+    {
+      "leagueId": "4775",
+      "matchId": "146660",
+      "iso": "2026-12-13",
+      "time": "18:00",
+      "competition": "NACIONAL CATALANA FEMENINA",
+      "home": "PATÍ VIC",
+      "away": "CLUB PATÍ VOLTREGÀ",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146660"
+    },
+    {
+      "leagueId": "4775",
+      "matchId": "146656",
+      "iso": "2026-12-13",
+      "time": "18:15",
+      "competition": "NACIONAL CATALANA FEMENINA",
+      "home": "MARTINELIA MANLLEU",
+      "away": "CP VILANOVA LA DAURADA",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146656"
+    },
+    {
+      "iso": "2026-12-13",
+      "time": "18:45",
+      "competition": "NACIONAL CATALANA FEMENINA",
+      "home": "CLUB PATI TORRELLES",
+      "away": "AMETLLER ORIGEN CP VILAFRANCA",
+      "leagueId": "4775",
+      "matchId": "146658",
       "homeLogo": "",
       "awayLogo": "",
       "round": "",
-      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146403",
-      "internalId": "zonaok:ded0e55f0237b7343c2738662e4cd7e005505350d7b7bed6cca152c1b0c04bcc"
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146658",
+      "internalId": "zonaok:7b1fb5c7635c833ee08e8949b22d6187898ce05a30fa55b99151a0e9dad99e29"
+    },
+    {
+      "leagueId": "4774",
+      "matchId": "146413",
+      "iso": "2026-12-13",
+      "time": "18:45",
+      "competition": "NACIONAL CATALANA MASCULINA",
+      "home": "CH CALDES RECAM LÀSER",
+      "away": "IGUALADA HC",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146413"
+    },
+    {
+      "iso": "2026-12-13",
+      "time": "18:45",
+      "competition": "NACIONAL CATALANA MASCULINA",
+      "home": "CH JUNEDA",
+      "away": "LLEIDANET ALPICAT",
+      "leagueId": "4774",
+      "matchId": "146419",
+      "homeLogo": "",
+      "awayLogo": "",
+      "round": "",
+      "actaUrl": "https://www.hoqueipatins.fecapa.cat/?partido=146419",
+      "internalId": "zonaok:bb31e0968ca560d8edd83275fe184c424d10e73028c8aea379fdb65238e6502d"
     }
   ]
 }

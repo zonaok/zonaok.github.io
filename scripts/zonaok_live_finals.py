@@ -46,12 +46,50 @@ def recent_acta_final(r,now):
     if re.search(r'EN JOC|EN DIRECTE|EN DIRECTO|LIVE|PLAYING|PRIMERA PART|SEGONA PART|DESCANS',norm(r.get('status'))):return False
     return all(type(r.get(k)) is int and r[k]>=0 for k in ('homeScore','awayScore'))
 
+def postmatch_recovery_window(rows,now):
+    """Extra HC repair is a post-match window, not a 24h source poll."""
+    local=now.astimezone(MADRID)
+    if not 6 <= local.hour < 23:
+        return False
+    for r in rows:
+        if str(r.get('source') or '').strip().upper() in ('HE','WS') or not recent_acta_final(r,now):
+            continue
+        try:
+            kickoff=datetime.strptime(str(r.get('iso'))+' '+str(r.get('time')),'%Y-%m-%d %H:%M').replace(tzinfo=MADRID)
+        except (ValueError,TypeError):
+            continue
+        if not timedelta(0) <= local-kickoff <= timedelta(days=2):continue
+        final=stamp(r.get('finalDetectedAt'))
+        # A recently confirmed late result also opens the daytime repair window.
+        if local-kickoff <= timedelta(hours=16) or (final and timedelta(0)<=now-final<=timedelta(hours=3)):
+            return True
+    return False
+
 def live_acta_eligible(r,now):
-    """Retry explicit finals of the current match day, even after 10 minutes."""
+    """A verified final is eligible immediately; never delay an acta artificially."""
     return current_final(r,now) and recent_acta_final(r,now)
 
 def live_acta_pending(r,now):
     return live_acta_eligible(r,now) and r.get('actaState')!='available'
+
+def acta_retry_due(entry,now):
+    if entry.get('failures',0)<2:return True
+    last=stamp(entry.get('lastAttemptAt'))
+    failures=entry.get('failures',0)
+    reason=str(entry.get('reason') or '').strip().lower()
+    # Keep recoverable source failures eligible during the seven-day window.
+    # After repeated failures back off, but do not defer these until tomorrow.
+    delay=timedelta(hours=24)
+    if reason in ('timeout','timeouterror','connectionerror','connectionreseterror'):
+        delay=timedelta(minutes=30) if failures<4 else timedelta(hours=2)
+    elif reason in ('incomplete_or_changed_roster','summary_empty','official_empty','official_unavailable'):
+        delay=timedelta(hours=2 if failures<4 else 4)
+    return not last or now-last>=delay
+
+def acta_retry_record(previous,diagnostic,now):
+    if diagnostic.get('status')=='verified':return {}
+    return {'failures':previous.get('failures',0)+1,'lastAttemptAt':now.isoformat(),
+            'reason':diagnostic.get('reason','unverified'),'status':'pending-source'}
 
 def live_acta_priority(r,now,previous_attempt=''):
     # New finals first, then rotate pending work by oldest attempt.
@@ -95,6 +133,14 @@ def targets(fixtures,standings,now=None,*,include_yesterday=False):
             eligible=current_final(r,yesterday_end)
         official_update=stamp(r.get('scoreUpdatedAt')) if r.get('scoreSource')=='FECAPA:acta_oficial' else None
         if official_update and timedelta(0)<=now-official_update<=timedelta(days=7) and recent_acta_final(r,now):eligible=True
+        # A confirmed historical final can still prove a table is behind.
+        # Do not broaden ordinary live polling without positive standings evidence.
+        if not eligible and include_yesterday and recent_acta_final(r,now):
+            eligible=any(isinstance(g,dict)
+                and norm(g.get('name'))==norm(r.get('competition'))
+                and (not r.get('leagueId') or str(g.get('leagueId'))==str(r['leagueId']))
+                and group_behind_results(g,fixtures.get('matches',[]))
+                for g in groups.values())
         if not eligible:continue
         observed=official_update or stamp(r.get('finalDetectedAt') or r.get('actaCheckedAt') or r.get('lastDirecteAt') or r.get('scoreUpdatedAt'))
         if not observed or observed>now:continue

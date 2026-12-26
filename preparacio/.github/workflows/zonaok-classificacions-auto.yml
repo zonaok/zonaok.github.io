@@ -1,7 +1,10 @@
 name: "ZonaOK - Classificacions AUTO (Safari / WebKit)"
-run-name: ${{ github.event_name == 'schedule' && github.event.schedule == '0 4 * * *' && 'Classificacions repàs nocturn' || format('Classificacions {0}', inputs.scope || 'live') }}
+run-name: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[repas-classificacions-webkit]') && 'Classificacions HC · Verificació WebKit' || github.event_name == 'schedule' && github.event.schedule == '0 4 * * *' && 'Classificacions repàs nocturn' || format('Classificacions {0}', inputs.scope || 'live') }}
 
 on:
+  push:
+    branches: [main]
+    paths: ['scripts/zonaok_classificacions_auto.py', 'tests/test_standings_blocks.py']
   workflow_dispatch:
     inputs:
       scope:
@@ -25,6 +28,10 @@ on:
         default: '0'
       league_ids:
         description: 'Continuació del lot (IDs pendents)'
+        type: string
+        default: ''
+      published_groups:
+        description: 'Claus exactes dels grups amb un final acabat de publicar'
         type: string
         default: ''
       publish:
@@ -57,7 +64,8 @@ on:
         default: false
 env:
   ZONAOK_BROWSER: webkit
-  ZONAOK_URGENT_LIVE: ${{ inputs.match_cycle_only && '1' || '0' }}
+  WEBKIT_RECOVERY: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[repas-classificacions-webkit]') && '1' || '0' }}
+  ZONAOK_URGENT_LIVE: ${{ (inputs.match_cycle_only || github.event_name == 'push') && '1' || '0' }}
 
 permissions:
   contents: write
@@ -69,7 +77,27 @@ concurrency:
   queue: max
 
 jobs:
+  pausa_nadal:
+    name: Comprovar pausa temporal d'importacions
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.termini.outputs.run }}
+    steps:
+      - name: Reactivació automàtica 28/12/2026 a les 00:00 (Europe/Madrid)
+        id: termini
+        shell: bash
+        run: |
+          if (( $(date -u +%s) >= $(date -u -d '2026-12-27 23:00:00 UTC' +%s) )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Importacions en pausa fins al 28/12/2026 a les 00:00 Europe/Madrid."
+          fi
   importar:
+    needs: pausa_nadal
+    if: ${{ needs.pausa_nadal.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -89,6 +117,7 @@ jobs:
       - name: Decidir si hi ha classificacions de finals pendents
         id: schedule_gate
         env:
+          PUBLISHED_GROUPS: ${{ inputs.published_groups }}
           REQUEST_SCOPE: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[recuperar-lliga-catalana]') && 'fast' || 'live') || github.event_name == 'schedule' && (github.event.schedule == '0 4 * * *' && 'fast' || 'live') || inputs.scope }}
         run: |
           python - <<'PY'
@@ -97,7 +126,11 @@ jobs:
           from zonaok_live_finals import read_targets,just_finished,targets
           import json
           from datetime import datetime,timezone
-          if os.environ.get('ZONAOK_URGENT_LIVE')=='1':
+          if raw:=os.environ.get('PUBLISHED_GROUPS'):
+              from zonaok_standings_on_publication import group_targets
+              ids=group_targets(json.loads(raw),json.load(open('zonaok-classificacions.json')))
+              run=bool(ids)
+          elif os.environ.get('ZONAOK_URGENT_LIVE')=='1':
               now=datetime.now(timezone.utc)
               catalog=json.load(open('zonaok-tots-partits.json'))
               ids=targets(catalog,json.load(open('zonaok-classificacions.json')),now,include_yesterday=True)
@@ -113,14 +146,14 @@ jobs:
               print('ids='+','.join(ids),file=f)
           PY
 
-      - name: Instal·lar navegador Safari / WebKit
+      - name: Instal·lar el navegador de classificacions
         timeout-minutes: 5
         if: ${{ steps.schedule_gate.outputs.run == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
           python -m pip install 'playwright>=1.55,<2' 'jsonschema>=4.23,<5'
-          python -m playwright install --with-deps webkit
+          python -m playwright install --with-deps "$ZONAOK_BROWSER"
 
       - name: Proves de regressio de classificacions i partits
         timeout-minutes: 1
@@ -136,6 +169,7 @@ jobs:
         if: ${{ steps.schedule_gate.outputs.run == 'true' }}
         env:
           LEAGUE_IDS: ${{ steps.schedule_gate.outputs.ids || (github.event_name == 'push' && contains(github.event.head_commit.message, '[recuperar-lliga-catalana]') && '4858,4860' || inputs.league_ids || '') }}
+          PUBLISHED_GROUPS: ${{ inputs.published_groups }}
           LIMIT: ${{ github.event_name == 'push' && '50' || github.event_name == 'schedule' && (github.event.schedule == '0 4 * * *' && '50' || '20') || inputs.limit }}
           SCOPE: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[recuperar-lliga-catalana]') && 'fast' || 'live') || github.event_name == 'schedule' && (github.event.schedule == '0 4 * * *' && 'fast' || 'live') || inputs.scope }}
           OFFSET: ${{ github.event_name == 'schedule' && '0' || inputs.offset }}
@@ -143,14 +177,26 @@ jobs:
         run: |
           set -euo pipefail
           rc=0
+          if [ "$WEBKIT_RECOVERY" = 1 ]; then LEAGUE_IDS=4779,5045,5046; fi
+          extra=()
+          if [ "$ZONAOK_URGENT_LIVE" = 1 ] || [ -n "$PUBLISHED_GROUPS" ]; then extra+=(--include-yesterday); fi
           xvfb-run -a python scripts/zonaok_classificacions_auto.py collect \
-            --scope "$SCOPE" --offset "${OFFSET:-0}" --limit "$LIMIT" --league-ids "$LEAGUE_IDS" --budget-seconds 180 \
+            --scope "$SCOPE" "${extra[@]}" --offset "${OFFSET:-0}" --limit "$LIMIT" --league-ids "$LEAGUE_IDS" --budget-seconds 180 \
             --existing zonaok-classificacions.json \
             --capture captura-classificacions.json \
             --report diagnostic-classificacions.json || rc=$?
           if [ "$rc" != 0 ] && [ "$rc" != 2 ]; then exit "$rc"; fi
           test -f diagnostic-classificacions.json
           python -m json.tool diagnostic-classificacions.json
+
+      - name: Validar només els grups de la publicació de finals
+        id: published_scope
+        if: steps.schedule_gate.outputs.run == 'true' && inputs.published_groups != ''
+        env:
+          PUBLISHED_GROUPS: ${{ inputs.published_groups }}
+        run: |
+          PYTHONPATH=scripts python scripts/zonaok_standings_on_publication.py filter \
+            captura-classificacions.json "$PUBLISHED_GROUPS" zonaok-tots-partits.json zonaok-classificacions.json
 
       - name: Informar dels grups i errors trobats
         if: always()
@@ -196,8 +242,41 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      - name: Validar els tres grups de la verificació WebKit abans de publicar
+        if: steps.schedule_gate.outputs.run == 'true' && env.WEBKIT_RECOVERY == '1'
+        run: |
+          PYTHONPATH=scripts python - <<'PYTHON'
+          import json
+          from zonaok_classificacions_auto import check_row, norm
+          from pathlib import Path
+          capture=json.loads(Path('captura-classificacions.json').read_text())
+          previous=json.loads(Path('zonaok-classificacions.json').read_text())
+          expected={
+              "4779:2-catalana-grup-b": {"CP VILANOVA":10,"HOQUEI CLARET":10},
+              "5045:lcv-grup-b": {"FUTBOL CLUB CUATRO VIENTOS":6,"UEH VETERANS":5},
+              "5046:lcv-master-50": {"CE CORNELLA":8,"CLUB PATI CALAFELL":9,
+                                    "FENIE ENERGIA CERDANYOLA CCH":7,"CLUB HOQUEI PREMIA B":8},
+          }
+          groups=capture.get('competitions',{})
+          if set(groups)!=set(expected):
+              raise SystemExit(f"Prova incompleta: rebuts {sorted(groups)}. No es publica res.")
+          for key, teams in expected.items():
+              rows=groups[key]['rows']
+              for row in rows:
+                  check_row(row)
+              names={norm(row['team']):row for row in rows}
+              old={norm(row['team']) for row in previous['competitions'][key]['standings']}
+              if len(names)!=len(rows) or not old.issubset(names):
+                  raise SystemExit(f"Classificació incompleta: {key}. No es publica res.")
+              if any(int(names[team]['played'])<played for team,played in teams.items()):
+                  raise SystemExit(f"Falten partits verificats a {key}. No es publica res.")
+              print(f"WebKit: {key}, {len(rows)} equips verificats")
+          PYTHON
+
       - name: Fusionar i publicar (només amb publish=true)
-        if: ${{ ((github.event_name != 'workflow_dispatch') || (inputs.publish == true)) && (steps.schedule_gate.outputs.run == 'true') }}
+        if: ${{ success() && ((github.event_name != 'workflow_dispatch') || (inputs.publish == true)) && (steps.schedule_gate.outputs.run == 'true') && (inputs.published_groups == '' || steps.published_scope.outputs.ready == 'true') }}
+        env:
+          EXACT_PUBLISHED_GROUPS: ${{ inputs.published_groups }}
         shell: bash
         run: |
           set -euo pipefail
@@ -212,8 +291,11 @@ jobs:
                 --existing zonaok-classificacions.json \
                 --output zonaok-classificacions.json \
                 --report diagnostic-fusio.json
-              python scripts/zonaok_equivalencies.py --standings zonaok-classificacions.json
+              if [ -z "$EXACT_PUBLISHED_GROUPS" ]; then
+                python scripts/zonaok_equivalencies.py --standings zonaok-classificacions.json
+              fi
             fi
+            if [ -z "$EXACT_PUBLISHED_GROUPS" ]; then
             python - <<'PY'
           import json
           from pathlib import Path
@@ -238,6 +320,9 @@ jobs:
           PY
             git add -- zonaok-classificacions.json zonaok-equivalencies-equips.json
             if [ -f imports/classificacions-block-state.json ]; then git add -- imports/classificacions-block-state.json; fi
+            else
+              git add -- zonaok-classificacions.json
+            fi
             if git diff --cached --quiet; then
               echo 'Sense canvis de classificacio.'
               exit 0

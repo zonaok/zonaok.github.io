@@ -44,6 +44,17 @@ on:
       nightly:
         type: boolean
         default: false
+      recovery:
+        type: boolean
+        default: false
+      adaptive_agenda:
+        description: 'Torn únic de les 02:00 gestionat pel coordinador Browse AI.'
+        type: boolean
+        default: false
+      verified_webkit_profile:
+        description: 'Perfil WebKit validat amb les noves fitxes FECAPA.'
+        type: boolean
+        default: false
 env:
   ZONAOK_BROWSER: webkit
 
@@ -58,9 +69,29 @@ concurrency:
   queue: max
 
 jobs:
-  importar:
+  pausa_nadal:
+    name: Comprovar pausa temporal d'importacions
+    permissions: {}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.nightly && 38 || 65 }}
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.termini.outputs.run }}
+    steps:
+      - name: Reactivació automàtica 28/12/2026 a les 00:00 (Europe/Madrid)
+        id: termini
+        shell: bash
+        run: |
+          if (( $(date -u +%s) >= $(date -u -d '2026-12-27 23:00:00 UTC' +%s) )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Importacions en pausa fins al 28/12/2026 a les 00:00 Europe/Madrid."
+          fi
+  importar:
+    needs: pausa_nadal
+    if: ${{ needs.pausa_nadal.outputs.run == 'true' }}
+    runs-on: ${{ inputs.verified_webkit_profile && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    timeout-minutes: ${{ (inputs.nightly || inputs.recovery) && 38 || 65 }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -75,18 +106,38 @@ jobs:
         env:
           GITHUB_EVENT_SCHEDULE: ${{ github.event.schedule || '0 5 * * *' }}
         run: |
+          if [[ "${{ inputs.adaptive_agenda || false }}" == true ]]; then
+            if [[ "$GITHUB_EVENT_NAME" != schedule || "$GITHUB_EVENT_SCHEDULE" != '0 2 * * *' ]]; then
+              echo 'run=false' >> "$GITHUB_OUTPUT"
+            else
+              echo 'run=true' >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
           if [[ "${{ inputs.nightly || false }}" == true ]] && ! python scripts/zonaok_nocturn.py check --minutes 38 --agenda; then
             echo 'run=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          python scripts/zonaok_schedule_gate.py --mode agenda
+          if [[ "${{ inputs.recovery || false }}" == true ]]; then
+            PYTHONPATH=scripts python - <<'PY' >> "$GITHUB_OUTPUT"
+          from datetime import datetime, timezone
+          from zonaok_match_cycle import hc_agenda_recovery_due
+          print("run="+str(hc_agenda_recovery_due(datetime.now(timezone.utc), 45)).lower())
+          PY
+          else
+            python scripts/zonaok_schedule_gate.py --mode agenda
+          fi
 
       - name: Instal·lar Playwright + WebKit
         if: ${{ steps.schedule_gate.outputs.run == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
-          python -m pip install 'playwright>=1.55,<2' 'jsonschema>=4.23,<5' 'PyYAML>=6,<7'
+          if [[ "${{ inputs.verified_webkit_profile || false }}" == true ]]; then
+            python -m pip install 'playwright==1.62.0' 'jsonschema>=4.23,<5' 'PyYAML>=6,<7'
+          else
+            python -m pip install 'playwright>=1.55,<2' 'jsonschema>=4.23,<5' 'PyYAML>=6,<7'
+          fi
           python -m playwright install --with-deps webkit
       - name: Proves de fusió conservadora
         if: ${{ steps.schedule_gate.outputs.run == 'true' }}
@@ -99,10 +150,13 @@ jobs:
           LIMIT: ${{ inputs.limit || '20' }}
           SCOPE: ${{ inputs.scope || 'daily' }}
           OFFSET: ${{ inputs.offset || 'auto' }}
+          NIGHTLY_CALENDAR: ${{ inputs.nightly || inputs.adaptive_agenda || false }}
         run: |
           set -euo pipefail
           if [ "$SCOPE" = daily ]; then
-            xvfb-run -a python scripts/zonaok_agenda_daily.py collect
+            args=(collect)
+            if [[ "$NIGHTLY_CALENDAR" == true ]]; then args+=(--nightly-calendar); fi
+            xvfb-run -a python scripts/zonaok_agenda_daily.py "${args[@]}"
           else
             xvfb-run -a python scripts/zonaok_fecapa_unificat.py collect \
               --mode agenda --scope "$SCOPE" --offset "$OFFSET" --limit "$LIMIT" \
@@ -162,7 +216,7 @@ jobs:
             if git diff --cached --quiet; then echo 'Sense canvis nous'; exit 0; fi
             git commit -m 'ZonaOK AUTO: agenda actualitzar JSON unificat'
             if git push origin HEAD:main; then
-              if [[ "${{ inputs.nightly || false }}" == true ]]; then
+              if [[ "${{ inputs.nightly || inputs.adaptive_agenda || false }}" == true ]]; then
                 if python scripts/zonaok_push_agenda_changes.py --federation HC --before "$(git rev-parse HEAD^)" --after "$(git rev-parse HEAD)" --output "$RUNNER_TEMP/agenda-push.json" --has-events; then
                   gh workflow run zonaok-push-events.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_scenario=agenda_changes -f federation=HC -f event_source=agenda -f before_sha="$(git rev-parse HEAD^)" -f after_sha="$(git rev-parse HEAD)" || { echo "::error::Push canvis d'agenda pendent: $(git rev-parse HEAD)"; exit 1; }
                 else

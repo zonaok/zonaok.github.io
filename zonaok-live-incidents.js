@@ -58,7 +58,7 @@ function eventSide(e,fixture,row){
  const partial=sides.filter(side=>names(side).some(n=>wanted.length>=5&&(' '+n+' ').includes(' '+wanted+' ')||n.length>=5&&(' '+wanted+' ').includes(' '+n+' ')));
  return partial.length===1?partial[0]:'unknown';
 }
-function team(name,logo,side){const t=el('div','zok-af-team');if(/^https:\/\/sidgad\.cloud\/(?:fecapa|rfep|fep)\/images\/logos_clubes\/[a-z0-9][a-z0-9_-]*\.(?:png|gif)$/i.test(String(logo||''))){const img=el('img');img.src=logo;img.alt='';t.append(img)}t.dataset.side=side;t.append(el('strong','',name||'—'),el('small','zok-li-side-label',side==='home'?'LOCAL':'VISITANT'));return t}
+function team(name,logo,side){const t=el('div','zok-af-team');if(/^https:\/\/sidgad\.cloud\/(?:fecapa|rfep|fep|worldskate)\/images\/logos_clubes\/[a-z0-9][a-z0-9_-]*\.(?:png|gif)$/i.test(String(logo||''))){const img=el('img');img.src=logo;img.alt='';t.append(img)}t.dataset.side=side;t.append(el('strong','',name||'—'),el('small','zok-li-side-label',side==='home'?'LOCAL':'VISITANT'));return t}
 function style(){if(document.getElementById('zok-live-incidents-style'))return;const s=el('style');s.id='zok-live-incidents-style';s.textContent=`
 .zok-li-dialog.zok-af-dialog{--li-top:max(60px,calc(env(safe-area-inset-top,0px) + 14px));--li-bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 10px));inset:var(--li-top) 0 var(--li-bottom);height:min(950px,calc(100vh - var(--li-top) - var(--li-bottom)));height:min(950px,calc(100dvh - var(--li-top) - var(--li-bottom)));max-height:calc(100dvh - var(--li-top) - var(--li-bottom))}
 @media(min-width:701px) and (min-height:501px){.zok-li-dialog.zok-af-dialog{--li-top:24px;--li-bottom:24px}}
@@ -170,12 +170,27 @@ async function readHE(row,league,mid,kind){
  return selectHE(await r.json(),row,league,mid);
 }
 async function readArchive(row,league,mid){
+ if(row.federation==='WS'){
+  const lid=String(league).replace(/^WS:/,''),id=String(mid||'').replace(/^WS:/,'');
+  const r=await fetch('ws/incidencies.json',{cache:'no-cache'});if(!r.ok)throw Error('HTTP '+r.status);
+  const p=await r.json();if(p.source!=='WSE'||p.federation!=='WS'||!Array.isArray(p.rows))throw Error('Format WS incorrecte');
+  const matches=p.rows.filter(a=>String(a.leagueId)===lid&&String(a.matchId)===id&&Array.isArray(a.events));
+  if(matches.length!==1)return null;
+  const a=matches[0];
+  const incidents=a.events.map(e=>e.event==='teamFoul'?{...e,event:'foul',description:'',details:Number.isInteger(e.teamFouls)?[String(e.teamFouls)]:[]}:e);
+  return {fixture:row,incidents,observedAt:a.capturedAt,matchStatus:row.status==='FINAL'?'FINAL':row.status};
+ }
  if(row.federation==='HE')return readHE(row,String(league).replace(/^HE:/,''),String(mid||'').replace(/^HE:/,''),'incidencies');
  const r=await fetch('zonaok-live-incidents.json',{cache:'no-cache'});
  if(!r.ok)throw Error('HTTP '+r.status);
  return select(await r.json(),row,String(league),String(mid||''));
 }
 let active;
+function showInApp(d){
+ const source=document.activeElement,enclosing=source?.closest?.('dialog[open]');
+ const parent=enclosing?.classList.contains('zok-tournament-in-app-view')?enclosing:null;
+ if((enclosing&&!parent)||!window.ZonaOKAppDialogs?.open(d,parent,source))d.showModal();
+}
 function open(row,raw,league){
  const isHE=row.federation==='HE';league=String(league||'').replace(/^HE:/,'');if(!isHE&&!['4774','4775'].includes(league))return false;
  style();if(active?.open)active.close();
@@ -184,7 +199,7 @@ function open(row,raw,league){
  title.append(el('small','',isHE?'ZONAOK · HE':'ZONAOK · FECAPA'),el('strong','','INCIDÈNCIES'));window.ZonaOKFederacions?.markFederation(d,row,title.querySelector('small'));
  const link=el('a','zok-af-official','FECAPA ↗');link.target='_blank';link.rel='noopener noreferrer';
  function setLink(){if(isHE)return;link.href=mid?'https://www.hoqueipatins.fecapa.cat/?partido='+encodeURIComponent(mid):'https://www.hoqueipatins.fecapa.cat/?liga='+league+'&vista=calendar'}
- setLink();const close=el('button','zok-af-close','×');close.type='button';close.setAttribute('aria-label','Tancar incidències');close.onclick=()=>d.close();head.append(title);if(!isHE)head.append(link);head.append(close);
+ setLink();const close=el('button','zok-af-close','←');close.type='button';close.setAttribute('aria-label','Torna enrere');close.onclick=()=>d.close();head.append(title);if(!isHE)head.append(link);head.append(close);
  const body=el('div','zok-af-body'),top=el('div','zok-af-top');
  top.append(el('h2','',row.competition||'Nacional Catalana'),el('p','zok-af-muted',[row.iso,row.time].filter(Boolean).join(' · ')));
  const score=el('div','zok-af-score'),scoreLabel=el('b','',row.homeScore!=null&&row.homeScore!==''&&row.awayScore!=null&&row.awayScore!==''?row.homeScore+' : '+row.awayScore:'— : —');const homeTeam=team(row.home,row.homeLogo,'home'),awayTeam=team(row.away,row.awayLogo,'away');const makeFouls=()=>{const n=el('small','zok-li-fouls');n.append(el('span','','Faltes:'),el('strong','','—'));return n};const homeFouls=makeFouls(),awayFouls=makeFouls();homeTeam.append(homeFouls);awayTeam.append(awayFouls);score.append(homeTeam,scoreLabel,awayTeam);top.append(score,el('p','zok-af-muted','Marcador publicat en obrir l’acta.'));
@@ -194,11 +209,11 @@ function open(row,raw,league){
  function draw(m){if(last&&Date.parse(m.observedAt)<Date.parse(last.observedAt))return;last=m;for(const [side,node] of [['home',homeFouls],['away',awayFouls]]){const value=m.teamFouls?.[side];node.querySelector('strong').textContent=Number.isInteger(value)&&value>=0?String(value):'—';node.title=Number.isInteger(value)&&value>=0?'Darrera lectura oficial de faltes'+(m.teamFoulsObservedAt?' · '+new Date(m.teamFoulsObservedAt).toLocaleString('ca-ES'):''):'Comptador oficial no disponible';}const events=Array.isArray(m.incidents)?m.incidents:[];count.textContent=(timelineEvents(m).length+Number(officialStart(m))+Number(officialFinal(m))+Number(halfTime(m,row).reached)+Number(halfTime(m,row).secondStarted))+' incidències';list.replaceChildren();if(m.fixture?.matchId){mid=String(m.fixture.matchId);setLink()}
  const date=new Date(m.observedAt);status.textContent='Última lectura '+(isHE?'RFEP':'FECAPA')+': '+(isNaN(date.getTime())?'—':date.toLocaleString('ca-ES',{timeZone:'Europe/Madrid',dateStyle:'short',timeStyle:'short'}))+(events.length?'':' · Encara no hi ha incidències publicades en aquesta lectura.');
  const newer=incidentScore(row,m)||(isHE&&officialFinal(m)&&Number.isInteger(m.homeScore)&&Number.isInteger(m.awayScore)?[m.homeScore,m.awayScore]:null);if(newer){scoreLabel.textContent=newer.join(' : ');top.querySelector('p:last-child').textContent='Marcador provisional segons les incidències.';}if(officialFinal(m)){scoreLabel.style.color='#fbc252';top.querySelector('p:last-child').textContent='🏁 FINAL · Partit finalitzat segons la federació.';}
- renderTimeline(list,m,row);
+ renderTimeline(list,m,row);homeRemember(row,m);
 
  }
  async function load(){if(busy||!d.open)return;busy=true;refresh.disabled=true;try{if(isHE){const m=await readHE(row,league,mid,'incidencies-directe');if(!d.open)return;if(m)draw(m);else if(!last)status.textContent=mid?'Pendent de la primera lectura RFEP en directe. Les incidències apareixeran quan es publiquin.':'Pendent de l’identificador oficial RFEP del partit.';return;}const packet=await readLivePacket('zonaok-live-incidents.json');if(!packet){if(!last)status.textContent='Encara no s’ha publicat el registre d’incidències. Pots consultar FECAPA amb el botó superior.';return}const m=select(packet,row,league,mid);if(!d.open)return;if(m)draw(m);else if(!last)status.textContent='Pendent de la primera lectura d’aquest partit. Les incidències apareixeran quan es publiquin.';}catch(_){if(d.open)status.textContent=last?'No s’ha pogut actualitzar. Es conserva l’última lectura.':'No s’ha pogut carregar el registre. Torna-ho a provar.';}finally{busy=false;refresh.disabled=false}}
- refresh.onclick=load;d.addEventListener('close',()=>{clearInterval(timer);d.remove();if(active===d)active=null},{once:true});d.showModal();load();timer=setInterval(load,15000);return true;
+ refresh.onclick=load;d.addEventListener('close',()=>{clearInterval(timer);d.remove();if(active===d)active=null},{once:true});showInApp(d);load();timer=setInterval(load,15000);return true;
 }
 if(typeof module!=='undefined'&&module.exports){module.exports={selectHE,eventSide,incidentScore,finalOverlay,officialFinal,officialStart,timelineEvents,halfTime,orderHEEvents};return;}
 let archive=null,heArchive=null,signature='',reading=false;
@@ -221,7 +236,53 @@ async function refreshScores(){
  signature=next;window.dispatchEvent(new Event('zonaok:incident-scores'));
  }catch(_){}finally{reading=false}
 }
-window.ZonaOKLiveIncidents={open,readArchive,renderTimeline,incidentScore,overlayScore};
+
+const SEEN_KEY='ZONAOK_HOME_INCIDENTS_SEEN_V1';
+let seen={};try{seen=JSON.parse(localStorage.getItem(SEEN_KEY)||'{}')||{}}catch(_){}
+function homeKey(row){return [row.federation||'HC',row.iso,row.competition,row.home,row.away].map(norm).join('|')}
+function homeLeague(row){return String(row.leagueId||row.league||row.liga||({'NACIONAL CATALANA MASCULINA':'4774','NACIONAL CATALANA FEMENINA':'4775'}[norm(row.competition)])||'').replace(/^HE:/,'')}
+function homePacket(row){
+ const league=homeLeague(row);
+ if(row.federation==='WS'){const w=window.ZonaOKFederacions?.wsEvents(row);return w?{incidents:w.events,observedAt:w.capturedAt}:null}
+ if(row.federation==='HE')return selectHE(heArchive,row,league,String(row.officialMatchId||row.matchId||'').replace(/^HE:/,''));
+ if(!['4774','4775'].includes(league))return null;
+ return select(archive,row,league,officialId(row,row.actaUrl));
+}
+function homeFingerprint(m,row){
+ if(!m)return '';
+ const events=(m.incidents||[]).map(e=>[e.event,e.period,e.matchClock||e.minute||e.time,e.team,e.player||e.playerName,e.description,e.score,e.details].map(v=>JSON.stringify(v??'')).join('|')).sort();
+ const half=halfTime(m,row);
+ const values=[events,officialStart(m),officialFinal(m),half.reached,half.secondStarted,m.teamFouls?.home,m.teamFouls?.away];
+ if(!events.length&&!officialStart(m)&&!half.reached&&!officialFinal(m)&&m.teamFouls?.home==null&&m.teamFouls?.away==null)return '';
+ const value=JSON.stringify(values);let hash=2166136261;for(let i=0;i<value.length;i++)hash=Math.imul(hash^value.charCodeAt(i),16777619);
+ return (hash>>>0).toString(36)+':'+events.length;
+}
+function homeRemember(row,m){
+ const mark=homeFingerprint(m,row);if(!mark)return;
+ const key=homeKey(row);delete seen[key];seen[key]=mark;
+ const keys=Object.keys(seen);for(const old of keys.slice(0,Math.max(0,keys.length-256)))delete seen[old];
+ try{localStorage.setItem(SEEN_KEY,JSON.stringify(seen))}catch(_){}
+ window.dispatchEvent(new Event('zonaok:incidents-seen'));
+}
+function homeState(row){
+ const m=homePacket(row),mark=homeFingerprint(m,row),league=homeLeague(row);
+ const live=window.ZonaOKMatchLiveLabel?.(row)==='LIVE';
+ const supported=row.federation==='HE'||['4774','4775'].includes(league);
+ return {available:!!mark||(live&&supported),unseen:!!mark&&seen[homeKey(row)]!==mark};
+}
+function openHome(row){
+ if(row.federation==='WS'){
+  const m=homePacket(row);if(!m)return false;
+  if(window.ZonaOKWSActa?.open(row,'','Incidències')){const detail=document.querySelector('#zok-ws-report-dialog details');if(detail)detail.open=true;homeRemember(row,m);return true;}
+  const d=el('dialog','zok-af-dialog zok-li-dialog');style();
+  const head=el('header','zok-af-header'),close=el('button','zok-af-close','←');close.type='button';close.setAttribute('aria-label','Torna enrere');close.onclick=()=>d.close();head.append(el('strong','','Incidències WS'),close);
+  const body=el('div','zok-af-body'),list=el('ol');for(const e of m.incidents||[])list.append(el('li','',[e.period,e.matchClock,e.team,e.description].filter(Boolean).join(' · ')));
+  body.append(el('h2','',row.home+' – '+row.away),list);d.append(head,body);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});showInApp(d);homeRemember(row,m);return true;
+ }
+ return open(row,row.actaUrl,homeLeague(row));
+}
+
+window.ZonaOKLiveIncidents={open,readArchive,renderTimeline,incidentScore,overlayScore,homeState,openHome};
 void refreshScores();setInterval(refreshScores,15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refreshScores()});
 })();

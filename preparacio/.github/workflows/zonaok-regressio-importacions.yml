@@ -1,9 +1,20 @@
 name: ZonaOK - Validació regressió importacions
 on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'rfep/**'
+      - 'worldskate/**'
+      - 'tests/**'
+      - '.github/workflows/**'
   push:
     branches: [main]
     paths:
-      - '.github/workflows/zonaok-regressio-importacions.yml'
+      - 'scripts/**'
+      - 'rfep/**'
+      - 'worldskate/**'
+      - 'tests/**'
+      - '.github/workflows/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,26 +40,43 @@ jobs:
           python -m unittest discover -s tests -p 'test_standings_blocks.py' -v
       - name: Instal·lació real de WebKit
         timeout-minutes: 5
-        run: python -m playwright install --with-deps webkit
+        run: python -m playwright install --with-deps webkit chromium
       - name: Comprovar arrencada WebKit
-        run: python -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); b=p.webkit.launch(); print(b.version); b.close(); p.stop()"
+        run: python scripts/zonaok_browser_smoke.py webkit chromium
       - name: Suite completa de regressió
         run: python -m unittest discover -s tests -p 'test_*.py' -v
 
 # Revalidate after migration of checkout and setup-python in repository workflows.
 
+      - name: Validar HE i WS sense accés a les fonts
+        env:
+          PYTHONPATH: scripts:rfep
+        run: |
+          python rfep/test_auto_he.py
+          python rfep/test_he_data_lane.py
+          python rfep/test_estadistiques.py
+          python -m unittest discover -s worldskate -p 'test_*.py' -v
       - name: Validar Node i artefactes
         uses: actions/setup-node@v5
         with:
           node-version: '24'
+      - name: Validar sincronització privada amb perfils sintètics locals
+        run: |
+          node tests/test_profile_sync.mjs
+          node tests/test_profile_sync_photos.mjs
+          node tests/test_profile_origin.mjs
+          node tests/test_private_event_backups.cjs
       - run: node --version && echo zonaok-node24 > /tmp/zonaok-node24.txt
       - uses: actions/upload-artifact@v6
+        if: vars.ZONAOK_RESUME_NODE_ARTIFACT_SMOKE == 'true'
         with:
           name: zonaok-node24-check
           path: /tmp/zonaok-node24.txt
           retention-days: 1
       - uses: actions/download-artifact@v7
+        if: vars.ZONAOK_RESUME_NODE_ARTIFACT_SMOKE == 'true'
         with:
           name: zonaok-node24-check
           path: /tmp/zonaok-node24-verificat
       - run: test "$(cat /tmp/zonaok-node24-verificat/zonaok-node24.txt)" = zonaok-node24
+        if: vars.ZONAOK_RESUME_NODE_ARTIFACT_SMOKE == 'true'

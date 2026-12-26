@@ -1,0 +1,419 @@
+name: "ZonaOK · Browse AI · Importació de prova"
+# Pausat per Carles el 26/12: no reiniciar fins que la configuració estigui validada.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: browse-ai-import-preview
+  cancel-in-progress: false
+jobs:
+  pausa_nadal:
+    name: Comprovar pausa temporal d'importacions
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.termini.outputs.run }}
+    steps:
+      - name: Browse AI en pausa fins a validació explícita
+        id: termini
+        shell: bash
+        run: |
+          echo "run=false" >> "$GITHUB_OUTPUT"
+          echo "Browse AI en pausa per decisió de Carles (26/12/2026)."
+  gate:
+    needs: pausa_nadal
+    if: ${{ needs.pausa_nadal.outputs.run == 'true' }}
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.plan.outputs.run }}
+      agenda: ${{ steps.plan.outputs.agenda }}
+      day: ${{ steps.plan.outputs.day }}
+      slot: ${{ steps.plan.outputs.slot }}
+      match_count: ${{ steps.plan.outputs.match_count }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: zonaok-tots-partits.json
+          sparse-checkout-cone-mode: false
+      - name: Comptar partits HC de la data del torn
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, unicodedata
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          def norm(s):
+              return " ".join("".join(c for c in unicodedata.normalize("NFKD", str(s or "").upper()) if not unicodedata.combining(c)).split())
+          def count(rows, day):
+              keys=set()
+              for r in rows:
+                  if r.get("iso")!=day or any(norm(r.get(k)) in {"HE","WS","RFEP","WSE","ESP"} for k in ("source","federation")):
+                      continue
+                  if re.search(r"AJORN|APLAZ|SUSP|CANCEL|ANUL|RETIR|HORARI PENDENT",norm(r.get("status"))):
+                      continue
+                  # Deduplicate the same pairing on the same day even if IDP is absent from one copy.
+                  if not r.get("home") or not r.get("away") or not r.get("competition"):
+                      continue
+                  keys.add(tuple(norm(r.get(k)) for k in ("competition","home","away","time")))
+              return len(keys)
+          def allowed(n, slot):
+              return n>20 if slot=="14:00" else n>0 if slot=="23:59" else False
+          # Boundary and deduplication tests on every run, without any API requests.
+          for n, expected in [(0,(False,False)),(1,(False,True)),(19,(False,True)),(20,(False,True)),(21,(True,True)),(700,(True,True))]:
+              assert (allowed(n,"14:00"),allowed(n,"23:59"))==expected
+          sample={"iso":"2026-12-22","competition":"HC","home":"A","away":"B","time":"14:00"}
+          assert count([sample,{**sample,"matchId":"123"},{**sample,"home":"C","source":"HE"},{**sample,"home":"D","status":"AJORNAT"}],"2026-12-22")==1
+          now=datetime.now(ZoneInfo("Europe/Madrid"))
+          event=os.environ["EVENT"]
+          cron=os.environ["CRON"]
+          slot={"0 14 * * *":"14:00","59 23 * * *":"23:59","0 2 * * *":"02:00"}.get(cron)
+          if event=="schedule" and not slot:
+              raise ValueError("Torn desconegut")
+          day=now.date()
+          if slot:
+              hour,minute=map(int,slot.split(":"))
+              scheduled=now.replace(hour=hour,minute=minute,second=0,microsecond=0)
+              if scheduled>now: scheduled-=timedelta(days=1)
+              if now-scheduled>timedelta(hours=3):
+                  raise ValueError("Torn amb retard superior a 3 hores")
+              day=scheduled.date()
+          data=json.load(open("zonaok-tots-partits.json"))
+          if not isinstance(data.get("matches"),list) or not data["matches"]:
+              raise ValueError("Catàleg absent; no es pot decidir")
+          n=count(data["matches"],day.isoformat())
+          agenda=event=="schedule" and slot=="02:00"
+          run=event!="schedule" or allowed(n,slot)
+          print(f"Data {day}: {n} partits HC; torn {slot}; contrast={run}; agenda={agenda}")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print(f"run={str(run).lower()}\nagenda={str(agenda).lower()}\nday={day}\nslot={slot or 'manual'}\nmatch_count={n}",file=out)
+          PY
+  preview:
+    permissions:
+      contents: read
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validació limitada del robot de resultats en una nova data
+        if: github.event_name == 'schedule'
+        shell: bash
+        env:
+          BROWSE_AI_API_KEY: ${{ secrets.BROWSE_AI_API_KEY }}
+          TARGET_DAY: ${{ needs.gate.outputs.day }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, time
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          from urllib.request import Request, urlopen
+          now=datetime.now(ZoneInfo("Europe/Madrid"))
+          day=os.environ["TARGET_DAY"]
+          pending=0
+          for row in json.load(open("zonaok-tots-partits.json"))["matches"]:
+              if row.get("iso")!=day or any(str(row.get(k,"")).upper() in {"HE","WS","RFEP","WSE","ESP"} for k in ("source","federation")):
+                  continue
+              if re.search(r"AJORN|APLAZ|SUSP|CANCEL|ANUL|RETIR|HORARI PENDENT",str(row.get("status","")),re.I):
+                  continue
+              if all(isinstance(row.get(k),int) and not isinstance(row.get(k),bool) for k in ("homeScore","awayScore")) and re.search(r"FINAL|ACABAT|FINISHED",str(row.get("status","")),re.I):
+                  continue
+              try:
+                  start=datetime.strptime(day+" "+row["time"],"%Y-%m-%d %H:%M").replace(tzinfo=now.tzinfo)
+              except (ValueError,TypeError,KeyError):
+                  continue
+              if start+timedelta(minutes=90)<=now:
+                  pending+=1
+          if not pending:
+              print("Sense resultats potencialment pendents: cap crèdit.")
+              raise SystemExit(0)
+          base="https://api.browse.ai/v2/robots/01a29d73-e57c-7b64-bca5-4f5e220fb692/tasks"
+          def api(url,payload=None):
+              req=Request(url,data=None if payload is None else json.dumps(payload).encode(),headers={"Authorization":"Bearer "+os.environ["BROWSE_AI_API_KEY"].strip(),"Content-Type":"application/json","Accept":"application/json"})
+              with urlopen(req,timeout=30) as resp:
+                  data=json.load(resp)
+              if data.get("statusCode",200) not in (200,201,202):
+                  raise ValueError("Resposta Browse AI invàlida")
+              return data.get("result",{})
+          tasks=api(base+"?sort=-createdAt&pageSize=10").get("robotTasks",{}).get("items",[])
+          # A single pilot with a 50-row cap. Any subsequent task (including failures)
+          # stops further paid attempts until the new-date extraction has been reviewed.
+          if not tasks or tasks[0].get("id")!="01a29dc5-62e4-7066-a583-ef03238f9f2e":
+              print("Nova validació ja iniciada o historial inesperat: no es crea cap tasca de pagament.")
+              raise SystemExit(0)
+          task=api(base,{"inputParameters":{"originUrl":"https://www.hoqueipatins.fecapa.cat/ag/?periodo=jugados","matches_limit":50}})
+          ident=task.get("id")
+          if not re.fullmatch(r"[a-f0-9-]{36}",str(ident)):
+              raise ValueError("Identificador de la prova no vàlid; no reintentar POST")
+          with open(os.path.join(os.environ["RUNNER_TEMP"],"browse-ai-new-task.txt"),"w") as marker:
+              marker.write(ident)
+          print("Prova nova amb màxim 50 files:",ident,flush=True)
+          for _ in range(35):
+              status=api(base+"/"+ident)
+              if status.get("status") in ("successful","failed","cancelled","canceled"):
+                  print("Prova",status.get("status"),"crèdits",status.get("usedCredits"),flush=True)
+                  break
+              time.sleep(5)
+          else:
+              print("Tasca de prova pendent; no es torna a executar.",flush=True)
+          PY
+      - name: Detectar identificadors de noves extraccions
+        id: taskids
+        shell: bash
+        env:
+          BROWSE_AI_API_KEY: ${{ secrets.BROWSE_AI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from urllib.request import Request, urlopen
+          for name, robot in (("matches","01a29d73-e57c-7b64-bca5-4f5e220fb692"),("standings","01a29d88-6145-7ce9-a1e7-a45cfbdad242")):
+              url="https://api.browse.ai/v2/robots/"+robot+"/tasks?status=successful&sort=-createdAt"
+              req=Request(url,headers={"Authorization":"Bearer "+os.environ["BROWSE_AI_API_KEY"].strip(),"Accept":"application/json","User-Agent":"ZonaOK-ConnectionTest/1.1"})
+              with urlopen(req,timeout=30) as resp:
+                  data=json.load(resp)
+              rows=data.get("result",{}).get("robotTasks",{}).get("items",[])
+              if not rows or not re.fullmatch(r"[a-f0-9-]{36}",str(rows[0].get("id",""))):
+                  raise ValueError("Identificador de tasca invàlid: "+name)
+              with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+                  print(name+"="+rows[0]["id"],file=out)
+          PY
+      - name: Reutilitzar extraccions ja llegides
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/browse-ai-cache
+          key: browse-ai-snapshot-v1-${{ steps.taskids.outputs.matches }}-${{ steps.taskids.outputs.standings }}
+          restore-keys: |
+            browse-ai-snapshot-v1-
+      - name: Recuperar i validar extraccions existents
+        shell: bash
+        env:
+          BROWSE_AI_API_KEY: ${{ secrets.BROWSE_AI_API_KEY }}
+          TARGET_DAY: ${{ needs.gate.outputs.day }}
+          TARGET_SLOT: ${{ needs.gate.outputs.slot }}
+          TARGET_COUNT: ${{ needs.gate.outputs.match_count }}
+          BROWSE_MATCH_TASK: ${{ steps.taskids.outputs.matches }}
+          BROWSE_STANDINGS_TASK: ${{ steps.taskids.outputs.standings }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, unicodedata
+          from pathlib import Path
+          from collections import defaultdict, Counter
+          from datetime import datetime, timezone
+          from urllib.request import Request, urlopen
+          from urllib.parse import urlparse, parse_qs
+          
+          def norm(v):
+              return re.sub(r"[^a-z0-9]+"," ", "".join(c for c in unicodedata.normalize("NFKD",str(v or "")).lower() if not unicodedata.combining(c))).strip()
+          
+          def field(row, *names):
+              indexed={norm(k):v for k,v in row.items()}
+              for n in names:
+                  if norm(n) in indexed:
+                      return indexed[norm(n)]
+              return ""
+          
+          def integer(v):
+              s=str(v).strip()
+              return int(s) if re.fullmatch(r"-?\d+",s) else None
+          
+          def get(p):
+              req=Request("https://api.browse.ai/v2"+p,headers={"Authorization":"Bearer "+os.environ["BROWSE_AI_API_KEY"].strip(),"Accept":"application/json","User-Agent":"ZonaOK-ConnectionTest/1.1"})
+              with urlopen(req,timeout=30) as resp:
+                  value=json.load(resp)
+              if value.get("statusCode",200)!=200:
+                  raise ValueError("Browse AI ha retornat un error")
+              return value
+          
+          def latest(robot, list_name):
+              ident=os.environ["BROWSE_MATCH_TASK" if list_name=="matches" else "BROWSE_STANDINGS_TASK"]
+              cache_dir=Path(os.environ["RUNNER_TEMP"])/"browse-ai-cache"
+              cache_dir.mkdir(exist_ok=True)
+              cache_path=cache_dir/(list_name+"-"+ident+".json")
+              if cache_path.exists():
+                  task=json.loads(cache_path.read_text(encoding="utf-8"))
+                  print("Reutilització local:",list_name,ident,flush=True)
+              else:
+                  source=get("/robots/"+robot+"/tasks/"+ident).get("result",{})
+                  task={k:source.get(k) for k in ("id","status","finishedAt","usedCredits")}
+                  task["capturedLists"]={list_name:source.get("capturedLists",{}).get(list_name,[])}
+                  if task.get("status")=="successful" and task.get("id")==ident:
+                      cache_path.write_text(json.dumps(task,ensure_ascii=False),encoding="utf-8")
+                  print("Nova descàrrega:",list_name,ident,flush=True)
+              if task.get("id")!=ident:
+                  raise ValueError("Tasca de memòria cau no coincideix")
+              if task.get("status")!="successful":
+                  raise ValueError("Tasca incompleta: "+list_name)
+              rows=task.get("capturedLists",{}).get(list_name,[])
+              if isinstance(rows,dict):
+                  rows=rows.get("items",[])
+              if not isinstance(rows,list) or not rows or not all(isinstance(r,dict) for r in rows):
+                  raise ValueError("Llista invàlida: "+list_name)
+              finished=task.get("finishedAt")
+              print(list_name, "files",len(rows),"task",task["id"],"finishedAt",finished,flush=True)
+              print("Camps:",", ".join(sorted(set().union(*(r.keys() for r in rows)))),flush=True)
+              print("Cost real",list_name,task.get("usedCredits"),flush=True)
+              return rows,{"taskId":task["id"],"finishedAt":finished,"rowCount":len(rows),"usedCredits":task.get("usedCredits")}
+          
+          matches,match_meta=latest("01a29d73-e57c-7b64-bca5-4f5e220fb692","matches")
+          standings,standing_meta=latest("01a29d88-6145-7ce9-a1e7-a45cfbdad242","standings")
+          master=json.load(open("zonaok-tots-partits.json",encoding="utf-8"))
+          catalog=json.load(open("zonaok-classificacions.json",encoding="utf-8"))
+          if master.get("season")!="2026/2027" or catalog.get("schema")!="zonaok-classificacions-v2":
+              raise ValueError("Temporada o esquema inesperat")
+          indexed=defaultdict(list)
+          for row in master["matches"]:
+              if not any(str(row.get(k,"")).upper() in {"HE","WS","RFEP","WSE"} for k in ("source","federation")):
+                  indexed[str(row.get("matchId") or "")].append(row)
+          
+          try:
+              maintenance=json.load(open("imports/jugadors-maintenance-state.json",encoding="utf-8")).get("matches",{})
+          except (OSError,ValueError):
+              maintenance={}
+          match_report=[]
+          pending_actas=[]
+          changed_leagues=set()
+          for row in matches:
+              link=str(field(row,"Match URL","Match Link","Official Match URL","URL","Link","Acta URL","Match Details URL"))
+              u=urlparse(link)
+              q=parse_qs(u.query) if u.scheme=="https" and u.hostname in {"www.hoqueipatins.fecapa.cat","hoqueipatins.fecapa.cat"} else {}
+              mid=q.get("partido",[""])[0]
+              lid=q.get("liga",[""])[0]
+              home=str(field(row,"Home Team","Home","Local Team","Local"))
+              away=str(field(row,"Away Team","Away","Visiting Team","Visiting","Visitor Team","Visitor","Visitant"))
+              rawscore=str(field(row,"Score","Result","Resultat","Match Score"))
+              score=re.fullmatch(r"\s*(\d{1,3})\s*[-:–]\s*(\d{1,3})\s*",rawscore)
+              pair=list(map(int,score.groups())) if score else None
+              if pair is None:
+                  a,b=integer(field(row,"Home Score","Home Goals")),integer(field(row,"Away Score","Away Goals"))
+                  if a is not None and b is not None and min(a,b)>=0:
+                      pair=[a,b]
+              candidates=indexed.get(mid,[]) if mid else []
+              entry={"matchId":mid,"leagueId":lid,"home":home,"away":away,"score":pair}
+              if not mid or not lid or not pair:
+                  state="pendent_identitat_o_marcador"
+              elif len(candidates)!=1:
+                  state="id_ambigu_o_absent"
+              else:
+                  cur=candidates[0]
+                  entry["publishedScore"]=[cur.get("homeScore"),cur.get("awayScore")]
+                  entry["publishedStatus"]=cur.get("status")
+                  if str(cur.get("leagueId"))!=lid or norm(cur.get("home"))!=norm(home) or norm(cur.get("away"))!=norm(away):
+                      state="identitat_no_coincident"
+                  elif entry["publishedScore"]==pair:
+                      state="coincident"
+                  else:
+                      state="discrepancia_revisar_acta"
+              entry["state"]=state
+              if state in ("coincident","discrepancia_revisar_acta") and len(candidates)==1:
+                  cur=candidates[0]
+                  date_raw=str(field(row,"Date"))
+                  m=re.search(r"(\d{1,2})/(\d{1,2})/(\d{4})",date_raw)
+                  observed_date=f"{m[3]}-{int(m[2]):02d}-{int(m[1]):02d}" if m else ""
+                  if not observed_date:
+                      cleaned=date_raw.split(",")[-1].strip()
+                      for fmt in ("%d %B %Y","%Y-%m-%d"):
+                          try:
+                              observed_date=datetime.strptime(cleaned.title(),fmt).date().isoformat()
+                              break
+                          except ValueError:
+                              pass
+                  if not observed_date:
+                      entry["dateUnparsed"]=True
+                  observed_time=str(field(row,"Time")).strip()
+                  observed_venue=str(field(row,"Venue")).strip()
+                  changes={}
+                  for k,v in (("iso",observed_date),("time",observed_time),("venue",observed_venue)):
+                      if v and norm(v)!=norm(cur.get(k)):
+                          changes[k]={"previous":cur.get(k),"observed":v}
+                  if changes:
+                      entry["agendaChangesToVerify"]=changes
+                  saved=maintenance.get(lid+"|"+mid,{})
+                  details=saved.get("details",{})
+                  header=details.get("header",{})
+                  staff=details.get("staff",{})
+                  acta_verified=(cur.get("actaState")=="available" and saved.get("status")=="verified" and details.get("source")=="FECAPA" and isinstance(header,dict) and all(k in header for k in ("referee1","referee2","timekeeper","rinkDelegate","federationDelegate","reportDelegate")) and isinstance(staff,dict) and all(k in staff for k in ("home","away")) and bool(details.get("periods")))
+                  if state=="discrepancia_revisar_acta":
+                      changed_leagues.add(lid)
+                  if state=="discrepancia_revisar_acta" or not acta_verified:
+                      pending_actas.append({"matchId":mid,"leagueId":lid,"reason":"marcador diferent" if state=="discrepancia_revisar_acta" else "detall oficial no verificable al catàleg"})
+                  entry["actaPreviouslyVerified"]=acta_verified
+              match_report.append(entry)
+              print("Partit:",json.dumps(entry,ensure_ascii=False),flush=True)
+          
+          groups=defaultdict(list)
+          for row in standings:
+              lid=str(field(row,"League ID","leagueId")).strip()
+              group=str(field(row,"Group","Group Name","Competition")).strip()
+              groups[(lid,group)].append(row)
+          group_report=[]
+          for (lid,name),rows in sorted(groups.items()):
+              candidates=[(k,g) for k,g in catalog["competitions"].items() if str(g.get("leagueId"))==lid and norm(g.get("name"))==norm(name)]
+              entry={"leagueId":lid,"group":name,"rows":len(rows)}
+              converted=[]
+              for r in rows:
+                  t=str(field(r,"Team Name","Team")).strip()
+                  values={k:integer(field(r,*aliases)) for k,aliases in {
+                      "pos":("Rank","Position","Pos"),"played":("Played","Matches Played"),"won":("Won","Wins"),"drawn":("Drawn","Draws"),"lost":("Lost","Losses"),
+                      "gf":("Goals For","GF"),"ga":("Goals Against","GA","GC"),"difference":("Goal Difference","Difference","GD","DIF"),"points":("Points","PTS"),"penalties":("Penalties","SAN")
+                  }.items()}
+                  converted.append({"team":t,**values})
+              by_team={norm(r["team"]):r for r in converted}
+              valid=all(r["team"] and all(r[k] is not None for k in ("pos","played","won","drawn","lost","gf","ga","difference","points")) and min(r[k] for k in ("played","won","drawn","lost","gf","ga"))>=0 and r["played"]==r["won"]+r["drawn"]+r["lost"] and r["gf"]-r["ga"]==r["difference"] for r in converted)
+              if not valid or len(by_team)!=len(rows) or sorted(r["pos"] for r in converted if r["pos"] is not None)!=list(range(1,len(rows)+1)):
+                  state="camps_o_posicions_incomplets"
+              elif len(candidates)!=1:
+                  state="grup_no_identificat"
+              else:
+                  key,old=candidates[0]
+                  entry["key"]=key
+                  prior={norm(r["team"]):r for r in old["standings"]}
+                  if len(prior)!=len(old["standings"]) or set(prior)!=set(by_team):
+                      state="plantilla_no_coincident"
+                      entry["publishedRows"]=len(prior)
+                  elif any(r["played"]<int(prior[t]["played"]) for t,r in by_team.items()):
+                      state="lectura_mes_antiga"
+                  else:
+                      changed=sum(any(str(r[k])!=str(prior[t].get(k)) for k in ("pos","played","points","gf","ga","difference")) or any(str(r[k])!=str(prior[t].get("stats",{}).get(s)) for k,s in (("won","PG"),("drawn","PE"),("lost","PP"))) for t,r in by_team.items())
+                      entry["changedTeams"]=changed
+                      state="candidat_revisio" if changed else "coincident"
+              entry["state"]=state
+              group_report.append(entry)
+              print("Grup:",json.dumps(entry,ensure_ascii=False),flush=True)
+          
+          pilot_marker=Path(os.environ["RUNNER_TEMP"])/"browse-ai-new-task.txt"
+          pilot_id=pilot_marker.read_text().strip() if pilot_marker.exists() else None
+          report={"schema":"zonaok-browse-ai-preview-v1","mode":"read-only","targetDate":os.environ["TARGET_DAY"],"targetSlot":os.environ["TARGET_SLOT"],"scheduledMatchCount":int(os.environ["TARGET_COUNT"]),"freshExtraction":bool(pilot_id and pilot_id==match_meta["taskId"]),"newPilotTaskId":pilot_id,"capturedAt":datetime.now(timezone.utc).isoformat(),"matchesSource":match_meta,"standingsSource":standing_meta,"matches":match_report,"groups":group_report,"changedLeagues":sorted(changed_leagues),"actasToReview":pending_actas}
+          with open(os.path.join(os.environ["RUNNER_TEMP"],"browse-ai-preview.json"),"w",encoding="utf-8") as f:
+              json.dump(report,f,ensure_ascii=False,indent=2)
+          print("Resum partits:",dict(Counter(r["state"] for r in match_report)),flush=True)
+          print("Resum grups:",dict(Counter(r["state"] for r in group_report)),flush=True)
+          print("Cua de revisió: actes",len(pending_actas),"lligues amb discrepàncies",sorted(changed_leagues),flush=True)
+          print("Mode prova: tasca nova limitada:",pilot_id or "cap","; no s\'han alterat les dades de producció.",flush=True)
+          PY
+      - name: Informe de contrast
+        uses: actions/upload-artifact@v4
+        with:
+          name: browse-ai-preview
+          path: ${{ runner.temp }}/browse-ai-preview.json
+          retention-days: 7
+  agenda:
+    needs: gate
+    if: needs.gate.outputs.agenda == 'true'
+    uses: ./.github/workflows/zonaok-auto-agenda.yml
+    with:
+      scope: daily
+      publish: true
+      adaptive_agenda: true
+      verified_webkit_profile: true

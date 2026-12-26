@@ -1,4 +1,4 @@
-name: ZonaOK - Rellotge adaptatiu HC i HE
+name: ZonaOK - Rellotge adaptatiu HC, HE i WS
 on:
   schedule:
     - cron: '3,8,13,18,23,28,33,38,43,48,53,58 * * * *'
@@ -23,7 +23,27 @@ concurrency:
   group: zonaok-live-clock
   cancel-in-progress: false
 jobs:
+  pausa_nadal:
+    name: Comprovar pausa temporal d'importacions
+    permissions: {}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      run: ${{ steps.termini.outputs.run }}
+    steps:
+      - name: Reactivació automàtica 28/12/2026 a les 00:00 (Europe/Madrid)
+        id: termini
+        shell: bash
+        run: |
+          if (( $(date -u +%s) >= $(date -u -d '2026-12-27 23:00:00 UTC' +%s) )); then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Importacions en pausa fins al 28/12/2026 a les 00:00 Europe/Madrid."
+          fi
   comprovar:
+    needs: pausa_nadal
+    if: ${{ needs.pausa_nadal.outputs.run == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
@@ -33,6 +53,14 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             scripts/zonaok_match_cycle.py
+            worldskate/bootstrap.py
+            worldskate/push_production.py
+            ws/agenda.json
+            ws/directe.json
+            ws/resultats.json
+            ws/classificacions.json
+            ws/auto-estat.json
+            worldskate/postmatch.py
             tests/test_adaptive_match_cycle.py
             zonaok-tots-partits.json
             esp/agenda.json
@@ -43,7 +71,7 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: Validar finestres i prioritats
         run: python3 -m unittest discover -s tests -p test_adaptive_match_cycle.py -v
-      - name: Comprovar fase HC i HE i recuperar torns
+      - name: Comprovar fase HC, HE i WS i recuperar torns
         env:
           GH_TOKEN: ${{ github.token }}
           CRON: ${{ github.event.schedule }}

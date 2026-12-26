@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
 from playwright.async_api import async_playwright
-from zonaok_jugadors_incremental import candidates, closed_acta, merge_verified
+from zonaok_jugadors_incremental import candidates, closed_acta, merge_verified, replace_verified_match
 from zonaok_jugadors_auto import collect, empty, enrich_names, load, now, save, verify_master
 from zonaok_jugadors_total_master import read_catalog, link_memberships
 from zonaok_actes_jugadors_probe import ingest_appearances
@@ -101,13 +101,20 @@ async def capture_match_batches(ctx,plan,deadline,workers=1):
 
 async def run_matches(master,state,plan,deadline,report,workers=1):
     if not plan:return
+    started=time.monotonic()
+    read_seconds=ingest_seconds=0.0
+    batches=0
     old_by_match={}
     for k,v in master["matchAppearances"].items():
         old_by_match.setdefault(v["leagueId"]+"|"+v["matchId"],set()).add(k)
     async with async_playwright() as pw:
         browser,ctx=await chromium_context(pw)
         try:
+            read_started=time.monotonic()
             async for batch in capture_match_batches(ctx,plan,deadline,workers):
+                read_seconds+=time.monotonic()-read_started
+                ingest_started=time.monotonic()
+                batches+=1
                 # Apply complete snapshots in original order, never concurrently.
                 for key,r,summary,official,error,details in batch:
                     l,m=r["leagueId"],r["matchId"]
@@ -117,15 +124,26 @@ async def run_matches(master,state,plan,deadline,report,workers=1):
                     if not error:
                         candidate=empty("41")
                         result=ingest_appearances(candidate,l,m,summary,official,now())
-                        if not result["stored"] or result["stored"]!=len(summary) or result["officialMatched"]!=len(summary) or result["conflicts"] or not old_by_match.get(key,set())<=set(candidate["matchAppearances"]):
+                        if (not result["stored"] or result["stored"]!=len(summary)
+                                or result["officialMatched"]!=len(summary)
+                                or len(official)!=len(summary) or result["conflicts"]):
                             error="incomplete_or_changed_roster"
-                            # Preserve only unambiguous, officially matched partial snapshots.
-                            if result["stored"] and not result["conflicts"] and result["officialMatched"]==result["stored"]:
+                            # Restore safe partial recovery: add uniquely matched
+                            # appearances, but never overwrite an existing row
+                            # or mark the incomplete capture as verified.
+                            if (result["stored"] and not result["conflicts"]
+                                    and result["officialMatched"] == result["stored"]):
                                 verify_master(candidate)
-                                merge_verified(master,candidate)
+                                for pid, player in candidate["players"].items():
+                                    master["players"].setdefault(pid, player)
+                                for appearance_key, appearance in candidate["matchAppearances"].items():
+                                    master["matchAppearances"].setdefault(appearance_key, appearance)
                         else:
-                            verify_master(candidate)
-                            merge_verified(master,candidate)
+                            try:
+                                verify_master(candidate)
+                                replace_verified_match(master,candidate,l,m,validate_full=False)
+                            except ValueError:
+                                error="verified_snapshot_conflict"
                     previous=state.get(key,{})
                     state[key]={"status":"pending" if error else "verified","fingerprint":r["fingerprint"],"checkedAt":now(),"statsAttemptRevision":STATS_REVISION}
                     if previous.get("details"):
@@ -155,8 +173,19 @@ async def run_matches(master,state,plan,deadline,report,workers=1):
                             "staffSides":{side:len(state[key].get("details",{}).get("staff",{}).get(side) or [])
                                           for side in ("home","away")}}
 
+                ingest_seconds+=time.monotonic()-ingest_started
+                read_started=time.monotonic()
         finally:
             await ctx.close();await browser.close()
+    # Fail closed before returning the batch to any persistence caller.
+    validation_started=time.monotonic()
+    verify_master(master)
+    validation_seconds=time.monotonic()-validation_started
+    report["performance"]={"batches":batches,"workers":workers,
+        "readWallSeconds":round(read_seconds,3),"ingestSeconds":round(ingest_seconds,3),
+        "fullValidationSeconds":round(validation_seconds,3),
+        "totalSeconds":round(time.monotonic()-started,3),
+        "verifiedPerMinute":round(report["verified"]*60/max(0.001,time.monotonic()-started),2)}
 
 async def run_rosters(master,state,plan,deadline,report):
     args=SimpleNamespace(seed=[],only_seed=False,season="41",max_teams=None,inspect_profiles=False,profiles_per_team=1)

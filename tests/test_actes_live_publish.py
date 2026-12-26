@@ -10,6 +10,33 @@ def row(**kw):
             "status":"FINAL", **kw}
 
 class LivePublishTest(unittest.TestCase):
+    def test_isolated_publisher_keeps_full_catalog_with_existing_match_state(self):
+        from tempfile import TemporaryDirectory
+        import zonaok_actes_live_publish as publisher
+        from zonaok_hc_actes_lane import FEED
+
+        with TemporaryDirectory() as work:
+            base, capture, current = [Path(work) / label for label in ("b", "a", "c")]
+            original = row(leagueId="4781", matchId="123456")
+            states = {"matches": {"4781|123456": {"status": "verified"}}}
+            master = {"players": {"1": {}}, "memberships": {},
+                      "matchAppearances": {"41|4781|123456|home|1": {}}}
+            for location in (base, capture, current):
+                candidate = {**original, "actaState": "available",
+                    "actaUrl": "https://www.hoqueipatins.fecapa.cat/?liga=4781&vista=calendar&partido=123456"}
+                publisher.write(location, publisher.CATALOG,
+                    {"season": "41", "matches": [candidate if location == capture else original]})
+                publisher.write(location, publisher.STATE, states)
+                publisher.write(location, publisher.MASTER, master)
+            before = (current / publisher.CATALOG).read_bytes()
+            from unittest.mock import patch
+            with patch("zonaok_jugadors_auto.verify_master"):
+                publisher.main(base, capture, current, isolated=True)
+            self.assertEqual((current / publisher.CATALOG).read_bytes(), before)
+            data = publisher.read(current, FEED)
+            self.assertEqual(len(data["fixtures"]), 1)
+            self.assertEqual(publisher.read(current, publisher.STATE), states)
+
     def test_unrelated_player_and_timestamp_updates(self):
         b={"players":{"1":{"lastSeenAt":"2026-11-28T11:00:00Z","nameVariants":["A"]}}}
         a={"players":{"1":{"lastSeenAt":"2026-11-28T12:00:00Z","nameVariants":["A","B"]},"2":{"name":"X"}}}
@@ -18,6 +45,21 @@ class LivePublishTest(unittest.TestCase):
         self.assertEqual(set(d["players"]),{"1","2","3"})
         self.assertEqual(d["players"]["1"]["nameVariants"],["A","B","C"])
         self.assertEqual(d["players"]["1"]["lastSeenAt"],"2026-11-28T13:00:00Z")
+    def test_replay_removes_superseded_acta_player_safely(self):
+        old={"matchAppearances":{"41|1|2|home|123":{"stats":{"goals":1}}},
+             "players":{"123":{"name":"Old"}}}
+        captured={"matchAppearances":{"41|1|2|home|456":{"stats":{"goals":0}}},
+                  "players":{"456":{"name":"New"}}}
+        latest={"matchAppearances":dict(old["matchAppearances"]),
+                "players":dict(old["players"])}
+        merged=merge(old,captured,latest,master=True)
+        self.assertEqual(set(merged["matchAppearances"]),{"41|1|2|home|456"})
+        self.assertEqual(set(merged["players"]),{"456"})
+        changed={"matchAppearances":{"41|1|2|home|123":{"stats":{"goals":2}}},
+                 "players":dict(old["players"])}
+        with self.assertRaises(Conflict):
+            merge(old,captured,changed,master=True)
+
     def test_preserve_live_updates_and_new_fixtures(self):
         b=row()
         a={**b,"leagueId":"4781","matchId":"123456","actaState":"available"}
@@ -27,6 +69,42 @@ class LivePublishTest(unittest.TestCase):
         self.assertEqual(n,1)
         self.assertEqual(d["matches"],[new,{**c,"leagueId":"4781","matchId":"123456","actaState":"available"}])
         self.assertEqual(d["sources"],{"directe":1})
+    def test_concurrent_fixture_check_timestamps(self):
+        b=row(actaState="available",actaCheckedAt="2026-11-28T10:00:00Z")
+        a={**b,"actaCheckedAt":"2026-11-28T11:00:00Z"}
+        c={**b,"actaCheckedAt":"2026-11-28T12:00:00Z"}
+        result,_=merge_catalog({"matches":[b]},{"matches":[a]},{"matches":[c]})
+        self.assertEqual(result["matches"][0]["actaCheckedAt"],c["actaCheckedAt"])
+        # A concurrent evidence update supersedes a timestamp-only refresh.
+        latest={**c,"actaUrl":"official"}
+        result,_=merge_catalog({"matches":[b]},{"matches":[a]},{"matches":[latest]})
+        self.assertEqual(result["matches"][0],latest)
+        result,_=merge_catalog({"matches":[b]},{"matches":[latest]},{"matches":[a]})
+        self.assertEqual(result["matches"][0],latest)
+        # Genuinely different evidence is still rejected.
+        with self.assertRaises(Conflict):
+            merge_catalog({"matches":[b]},{"matches":[{**a,"actaUrl":"other"}]},{"matches":[latest]})
+
+    def test_score_source_update_survives_timestamp_only_refresh(self):
+        b=row(scoreSource="calendar",scoreUpdatedAt="2026-11-28T10:00:00Z")
+        a={**b,"scoreSource":"FECAPA:acta_oficial","scoreUpdatedAt":"2026-11-28T11:00:00Z"}
+        c={**b,"scoreUpdatedAt":"2026-11-28T12:00:00Z"}
+        for captured,current in ((a,c),(c,a)):
+            result,_=merge_catalog({"matches":[b]},{"matches":[captured]},{"matches":[current]})
+            self.assertEqual(result["matches"][0],a)
+
+    def test_official_acta_over_provisional_concurrent_status(self):
+        b=row(actaState="pending",scoreSource="calendar",scoreUpdatedAt="2026-11-28T10:00:00Z")
+        a={**b,"actaState":"available","scoreSource":"FECAPA:acta_oficial","scoreUpdatedAt":"2026-11-28T11:00:00Z"}
+        c={**b,"actaState":"missing","scoreSource":"live","scoreUpdatedAt":"2026-11-28T12:00:00Z"}
+        for captured,current in ((a,c),(c,a)):
+            result,_=merge_catalog({"matches":[b]},{"matches":[captured]},{"matches":[current]})
+            self.assertEqual(result["matches"][0],a)
+        with self.assertRaises(Conflict):
+            merge_catalog({"matches":[b]},{"matches":[a]},{"matches":[{**c,"homeScore":3}]})
+        with self.assertRaises(Conflict):
+            merge_catalog({"matches":[b]},{"matches":[a]},{"matches":[{**c,"actaState":"administrative"}]})
+
     def test_reject_score_conflict(self):
         b=row()
         a={**b,"actaState":"available"}

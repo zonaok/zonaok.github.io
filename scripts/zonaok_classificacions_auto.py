@@ -98,6 +98,20 @@ JS_EXTRACT = r"""(mobile=false) => {
   }
   const special=['4858','4860'].includes(new URL(location.href).searchParams.get('liga'));
   const tablePairs=[];
+  const owned = new Set();
+  // SIDGAD may render several groups under a single phase heading.
+  // Read each table's own label before considering legacy adjacent headings.
+  for (const table of document.querySelectorAll('table.sidgad-clasif-tabla')) {
+    const block = table.closest('.sidgad-clasif-bloque');
+    if (!block) continue;
+    const heading = clean(block.querySelector('.sidgad-clasif-titulo')?.textContent);
+    const group = clean(table.querySelector('thead .sidgad-clasif-grupo')?.textContent);
+    const shortGroup = norm(group).match(/^(?:GRUP|GRUPO|GROUP) ([A-Z0-9]+)$/);
+    const name = shortGroup && heading && !norm(heading).endsWith('GRUP '+shortGroup[1])
+      ? heading+' GRUP '+shortGroup[1] : group || heading;
+    owned.add(table);
+    if (name && name.length <= 100) tablePairs.push({name,table});
+  }
   for (const h of document.querySelectorAll('h1,h2,h3,h4')) {
     const name = clean(h.innerText || h.textContent);
     if (!name || name.length > 100 || name.includes('|') ||
@@ -108,7 +122,7 @@ JS_EXTRACT = r"""(mobile=false) => {
         node.querySelector?.('table.sidgad-clasif-tabla,table');
     }
     if (!table) table = h.parentElement?.querySelector('table.sidgad-clasif-tabla');
-    if (!table) continue;
+    if (!table || owned.has(table)) continue;
     tablePairs.push({name,table});
   }
   if(special) {
@@ -130,8 +144,22 @@ JS_EXTRACT = r"""(mobile=false) => {
     }
   }
   for(const {name,table} of tablePairs) {
-    const headers = [...table.querySelectorAll('thead th')]
-      .map(c => norm(c.innerText || c.textContent));
+    const aliases = {
+      PTS:['PTS','PUNTS','PUNTO','PUNTOS','POINTS'],
+      PJ:['PJ','GP','PARTITS JUGATS','PARTIDOS JUGADOS','GAMES PLAYED'],
+      PG:['PG','W','PARTITS GUANYATS','PARTIDOS GANADOS','GAMES WON'],
+      PE:['PE','D','PARTITS EMPATATS','PARTIDOS EMPATADOS','GAMES DRAWN'],
+      PP:['PP','L','PARTITS PERDUTS','PARTIDOS PERDIDOS','GAMES LOST'],
+      GF:['GF','GOLS A FAVOR','GOLES A FAVOR','GOALS FOR'],
+      GC:['GC','GA','GOLS EN CONTRA','GOLES EN CONTRA','GOALS AGAINST'],
+      DIF:['DIF','GD','DIFF','DIFERENCIA','DIFERENCIA DE GOLS','DIFERENCIA DE GOLES','AVG','GOAL DIFFERENCE','GOALS DIFFERENCE'],
+      SAN:['SAN','PUNTS DE SANCIO','PUNTOS DE SANCION','PENALTY POINTS']
+    };
+    const canonical = new Map(Object.entries(aliases).flatMap(([key, labels]) => labels.map(label => [label,key])));
+    const headers = [...table.querySelectorAll('thead th')].map(c => {
+      const shown = norm(c.innerText || c.textContent);
+      return canonical.get(shown) || canonical.get(norm(c.getAttribute('title'))) || shown;
+    });
     const idx = (...keys) => headers.findIndex(v => keys.includes(v));
     const col = {
       pts: idx('PTS','PUNTS'), pj: idx('PJ','PARTITS JUGATS'),
@@ -419,7 +447,55 @@ async def read_mobile_names(page,groups,warnings):
         if count:warnings.append(f'Sigles comprovades per capçalera i escut: {count}')
 
 
-async def read_league(context, league: str, expected_groups: int, max_tries: int = 3) -> tuple[list, list, list]:
+def is_standings_response(url):
+    """Recognize the standings resource already requested by the official page."""
+    try:
+        p = urlparse(url)
+        return (p.scheme == "https"
+                and p.hostname in ALLOWED_HOSTS | {"sidgad.cloud", "www.sidgad.cloud", "server2.sidgad.es", "www.server2.sidgad.es"}
+                and p.path.rstrip("/").rsplit("/", 1)[-1].lower() == "standing")
+    except (ValueError, TypeError):
+        return False
+
+
+def dependency_label(url):
+    """Return only named public dependencies, never parameters or headers."""
+    if is_standings_response(url):
+        return "standing"
+    p = urlparse(url)
+    if p.scheme != "https" or p.hostname not in {"server2.sidgad.es", "www.server2.sidgad.es"}:
+        return None
+    resource = p.path.rsplit("/", 1)[-1]
+    if resource in {"sidgad-core.js", "sidgad-router.js", "sidgad-league.js", "sidgad-clasificacion.js"}:
+        return resource
+    return None
+
+
+def dependency_access_denial(standing_statuses, resources):
+    """Stop when the official page is denied a required resource."""
+    for name,value in reversed(list(resources.items())):
+        if value in (403,429,503):
+            return f"http_{value}", f"Recurs oficial sense accés: {name}"
+    for code in reversed(standing_statuses):
+        if code in (403,429,503):
+            return f"http_{code}", "Resposta de classificacions de la font oficial"
+    return None
+
+
+JS_SOURCE_STATE = r"""() => {
+  const tables = [...document.querySelectorAll('table.sidgad-clasif-tabla')];
+  const overlay = document.querySelector('#sidgad-loading-overlay');
+  return {
+    loading: !!overlay?.getClientRects().length,
+    tables: tables.length,
+    rows: tables.reduce((n, table) => n + table.querySelectorAll('tbody tr').length, 0),
+    headers: [...(tables[0]?.querySelectorAll('thead th') || [])]
+      .slice(0, 15).map(th => th.textContent.trim().slice(0, 32))
+  };
+}"""
+
+
+async def read_league(context, league: str, expected_groups: int, max_tries: int = 3, *, max_polls: int = 24) -> tuple[list, list, list]:
     """One fresh tab per attempt prevents stale DOM from the previous league.
 
     We poll for VALID rows, not the existence of a placeholder table. A stable
@@ -432,6 +508,24 @@ async def read_league(context, league: str, expected_groups: int, max_tries: int
     for attempt in range(1,max_tries+1):
         page=await context.new_page()
         page.set_default_timeout(12000)
+        statuses = []
+        resources = {}
+        def on_request(request):
+            if label := dependency_label(request.url):
+                resources[label] = "pending"
+        def on_failure(request):
+            if label := dependency_label(request.url):
+                failure = request.failure or ""
+                known = re.search(r"\b(?:ERR_[A-Z_]+|NS_ERROR_[A-Z_]+)\b",failure)
+                resources[label] = known.group() if known else "request_failed"
+        def observe(response):
+            if label := dependency_label(response.url):
+                resources[label] = response.status
+                if label == "standing" and len(statuses) < 12:
+                    statuses.append(response.status)
+        page.on("request", on_request)
+        page.on("requestfailed", on_failure)
+        page.on("response", observe)
         try:
             response=await page.goto(url,wait_until="domcontentloaded",timeout=30000)
             if response and response.status in (403,429,503):return [],[f'http_{response.status}'],warnings
@@ -440,7 +534,7 @@ async def read_league(context, league: str, expected_groups: int, max_tries: int
             stable=0
             signature=None
             latest=[]
-            for poll in range(24):
+            for poll in range(max_polls):
                 await page.wait_for_timeout(650)
                 result=await page.evaluate(JS_EXTRACT)
                 groups=result.get("groups",[])
@@ -454,9 +548,15 @@ async def read_league(context, league: str, expected_groups: int, max_tries: int
                     if len(groups)>=max(1,expected_groups) and stable>=3:
                         await read_mobile_names(page,groups,warnings)
                         return groups, errors, warnings+err[:5]
-                if poll==23:
+                denied = dependency_access_denial(statuses,resources)
+                if denied and not groups:
+                    return [], list(denied), warnings
+                if poll==max_polls-1:
+                    state=await page.evaluate(JS_SOURCE_STATE)
+                    details=json.dumps({"http":response.status if response else None,
+                                        "standing":statuses,"dependencies":resources, **state},ensure_ascii=False)
                     errors.append(f"Intent {attempt}: {len(groups)} grups; esperats >= {max(1,expected_groups)}"+
-                                  ("; "+"; ".join(err[:2]) if err else ""))
+                                  ("; "+"; ".join(err[:2]) if err else "")+"; estat "+details)
             # On a newly discovered league, a single valid group can be genuine.
             if latest and not expected_groups and stable>=3:
                 await read_mobile_names(page,latest,warnings)
@@ -474,10 +574,10 @@ async def read_league(context, league: str, expected_groups: int, max_tries: int
     return [],errors,warnings
 
 
-async def bounded_league(context,league,expected,deadline):
+async def bounded_league(context,league,expected,deadline,*,max_tries=3,max_polls=24):
     remaining=deadline-time.monotonic()
     if remaining<8:return None
-    try:return await asyncio.wait_for(read_league(context,league,expected),timeout=min(remaining,90))
+    try:return await asyncio.wait_for(read_league(context,league,expected,max_tries=max_tries,max_polls=max_polls),timeout=min(remaining,90))
     except asyncio.TimeoutError:
         return ([],['Temps màxim de lectura del bloc'],[]) if remaining>=90 else None
 
@@ -668,6 +768,10 @@ async def collect(args) -> dict:
 
 def select_live_targets(args):
     from zonaok_live_finals import read_targets
+    from os import environ
+    if published := environ.get('PUBLISHED_GROUPS'):
+        from zonaok_standings_on_publication import group_targets
+        return group_targets(json.loads(published),json.loads(Path(args.existing).read_text()))
     target_map=read_targets(include_yesterday=getattr(args,'include_yesterday',False))
     explicit=getattr(args,'league_ids','')
     if explicit:
@@ -678,6 +782,38 @@ def select_live_targets(args):
     limit=getattr(args,'limit',0)
     return dict(list(target_map.items())[:limit]) if limit else target_map
 
+DENIED = frozenset({"http_403","http_429","http_503"})
+
+
+async def read_live_batch(context, ids, expected_by_league, deadline):
+    """Read up to three pending leagues without a slow league blocking the rest."""
+    calls = {}
+    async def read_one(league, i):
+        if i:
+            await asyncio.sleep(i * .6)
+        return await bounded_league(context,league,expected_by_league[league],deadline,
+                                    max_tries=1,max_polls=72)
+    for i,league in enumerate(ids):
+        calls[asyncio.create_task(read_one(league,i))] = league
+    outcomes = []
+    pending = set(calls)
+    try:
+        while pending:
+            done,pending = await asyncio.wait(pending,return_when=asyncio.FIRST_COMPLETED)
+            batch = [(calls[t],t.result()) for t in done]
+            denied = next(((league,result) for league,result in batch
+                           if result is not None and DENIED.intersection(result[1])), None)
+            if denied:
+                return [denied]
+            outcomes.extend((league,result) for league,result in batch if result is not None)
+        return outcomes
+    finally:
+        if pending:
+            for task in pending:
+                task.cancel()
+            await asyncio.gather(*pending,return_exceptions=True)
+
+
 async def collect_live(args,existing_groups,diag,deadline):
     from playwright.async_api import async_playwright
     targets=select_live_targets(args)
@@ -686,27 +822,32 @@ async def collect_live(args,existing_groups,diag,deadline):
     data={}
     if ids:
         async with async_playwright() as p:
-            browser=await p.webkit.launch(headless=True) if __import__('os').environ.get('ZONAOK_BROWSER')=='webkit' else await p.chromium.launch(headless=False,args=['--no-sandbox'])
+            browser=await p.webkit.launch(headless=True) if __import__('os').environ.get('ZONAOK_BROWSER')=='webkit' else await p.chromium.launch(headless=True)
             context=await browser.new_context(locale='ca-ES',timezone_id='Europe/Madrid',viewport={'width':1360,'height':980})
             try:
-                for league in ids:
-                    expected=sum(str(g.get('leagueId'))==league for g in existing_groups.values() if isinstance(g,dict))
-                    outcome=await bounded_league(context,league,expected,deadline)
-                    if outcome is None:break
-                    groups,errors,warnings=outcome
-                    if any(e in ('http_403','http_429','http_503') for e in errors):
-                        diag['blocked']=True
-                        diag['failed'].append({'leagueId':league,'error':'Access denied','details':errors});break
-                    names=targets[league]
-                    selected=[g for g in groups if names is None or norm(g.get('name')) in names]
-                    missing=(names or set())-{norm(g.get('name')) for g in selected}
-                    if not selected or missing:
-                        diag['failed'].append({'leagueId':league,'error':'Grup pendent no verificat: '+str(sorted(missing)),'details':errors})
-                        continue
-                    for g in selected:
-                        name=clean(g['name'])
-                        data[league+':'+slug(name)]={'name':name,'category':category_name(name),'competition':competition_name(name),'leagueId':league,'url':ROOT+'?'+urlencode({'liga':league,'vista':'clasificaciones'}),'rows':g['rows']}
-                    diag['found'].append({'leagueId':league,'groups':len(selected),'teams':sum(len(g['rows']) for g in selected),'warnings':warnings})
+                expected_by_league = {league:sum(str(g.get('leagueId'))==league for g in existing_groups.values() if isinstance(g,dict))
+                                      for league in ids}
+                for offset in range(0,len(ids),3):
+                    if deadline-time.monotonic()<8:
+                        break
+                    results=await read_live_batch(context,ids[offset:offset+3],expected_by_league,deadline)
+                    for league,outcome in results:
+                        groups,errors,warnings=outcome
+                        if DENIED.intersection(errors):
+                            diag['blocked']=True
+                            diag['failed'].append({'leagueId':league,'error':'Access denied','details':errors});break
+                        names=targets[league]
+                        selected=[g for g in groups if names is None or norm(g.get('name')) in names]
+                        missing=(names or set())-{norm(g.get('name')) for g in selected}
+                        if not selected or missing:
+                            diag['failed'].append({'leagueId':league,'error':'Grup pendent no verificat: '+str(sorted(missing)),'details':errors})
+                            continue
+                        for g in selected:
+                            name=clean(g['name'])
+                            data[league+':'+slug(name)]={'name':name,'category':category_name(name),'competition':competition_name(name),'leagueId':league,'url':ROOT+'?'+urlencode({'liga':league,'vista':'clasificaciones'}),'rows':g['rows']}
+                        diag['found'].append({'leagueId':league,'groups':len(selected),'teams':sum(len(g['rows']) for g in selected),'warnings':warnings})
+                    if diag.get('blocked'):
+                        break
             finally:
                 await context.close()
                 await browser.close()

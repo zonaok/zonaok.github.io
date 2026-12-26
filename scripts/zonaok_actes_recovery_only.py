@@ -13,6 +13,8 @@ from zonaok_fecapa_unificat import (CANONICAL, ROOT, JS_CALENDAR, league_ids_fro
 from zonaok_jugadors_incremental import candidates, norm
 from zonaok_jugadors_blocks import run_matches, STATS_REVISION
 from zonaok_score_authority import SOURCE, needs_review, protected
+from zonaok_acta_agenda_ids import link_final_agenda_ids
+from zonaok_agenda_dates_review import seasonal_json, validate_agenda_json, combine_agenda_cards
 from zonaok_jugadors_auto import load, save, verify_master, enrich_names
 from zonaok_jugadors_total_master import link_memberships
 
@@ -69,7 +71,8 @@ def state_league(r):
     return name.startswith('ok liga')
 
 def requires_acta(r):
-    if not historical(r) or state_league(r) or r.get('actaState')=='administrative':return False
+    if (not historical(r) or state_league(r) or r.get('actaState')=='administrative'
+            or clean(r.get("source")).upper() in ("HE","WS")):return False
     if WINDOW_NAME!='live':return True
     from zonaok_live_finals import recent_acta_final,live_acta_eligible
     now=datetime.now(timezone.utc)
@@ -184,6 +187,8 @@ async def discover(doc,state):
                 if len(parts)==5:raw.update(zip(("iso","time","competition","home","away"),parts))
             if requires_acta(raw):added+=attach(rows,raw)
     pending=[r for r in rows if requires_acta(r) and r.get("actaState")!="available" and not valid(r)]
+    agenda_ids=link_final_agenda_ids(rows,pending) if WINDOW_NAME=="live" else 0
+    pending=[r for r in pending if not valid(r)]
     league_ids=set(league_ids_from_files())
     # Calendar supplied by the user is a discovery seed, NOT an assignment
     # of a fixture to that league. Every individual ID still needs DOM proof.
@@ -192,12 +197,31 @@ async def discover(doc,state):
     territorial={str(x) for x in saved if re.fullmatch(r'\d{4,6}',str(x))}|seeds
     base_pending=any(base_category(r.get("competition")) for r in pending)
     checks=state.setdefault("windowLeagueChecks",{})
-    report={"legacyIDs":added,"calendarIDs":0,"checks":[],"untriedLeagues":0}
-    if not pending:return report
+    report={"legacyIDs":added,"agendaIDs":agenda_ids,"calendarIDs":0,"checks":[],"untriedLeagues":0}
+    if not pending or os.environ.get("ZONAOK_HC_ACTS_FRESH")=="1":
+        return report
     async with async_playwright() as pw:
         browser,ctx=await chromium_context(pw)
         try:
             page=await ctx.new_page()
+            if WINDOW_NAME=="live" and deadline-time.monotonic()>25:
+                try:
+                    packet=await asyncio.wait_for(seasonal_json(page,report),timeout=23)
+                    if packet:
+                        clock=datetime.now(timezone.utc)
+                        views=validate_agenda_json(packet,clock)
+                        combine_agenda_cards(views,rows,local_today().isoformat())
+                        report["agendaIDs"]+=link_final_agenda_ids(rows,pending,views["jugados"]["rows"])
+                        pending=[r for r in pending if not valid(r)]
+                        if not pending:return report
+                except (RuntimeError, ValueError, asyncio.TimeoutError) as error:
+                    if re.search(r"HTTP (403|429|503)",str(error)):
+                        report["blocked"]=str(error).partition("\n")[0]
+                        return report
+                    report["agendaLookup"]=type(error).__name__
+                if re.fullmatch(r"HTTP (403|429|503)",str(report.get("agendaJsonFallback") or "")):
+                    report["blocked"]=report["agendaJsonFallback"]
+                    return report
             # Enumerate links exposed by each territorial LLIGUES tab.
             # Refresh no more often than hourly; on a failure retain the
             # already known candidates, and do not interrupt acta recovery.
@@ -229,7 +253,9 @@ async def discover(doc,state):
             league_ids.update(territorial)
             standings=read(Path("zonaok-classificacions.json"),{})
             priority,unresolved=pending_league_priority(rows,pending,league_ids,standings)
-            selected=select_pending_leagues(league_ids,priority,checks,territorial,base_pending,unresolved,3 if os.environ.get("ZONAOK_URGENT_LIVE")=="1" else 8)
+            # Keep the existing time budget but do not artificially stop at three leagues.
+            # Known competition IDs can recover several fixtures in a single request.
+            selected=select_pending_leagues(league_ids,priority,checks,territorial,base_pending,unresolved,12 if os.environ.get("ZONAOK_URGENT_LIVE")=="1" else 8)
             report["selectedLeagues"]=selected
             report["priorityLeagues"]=priority
             report["unresolvedWithoutLeague"]=unresolved
@@ -237,6 +263,7 @@ async def discover(doc,state):
             report["territorialCandidates"]=len(territorial)
             for l in selected:
                 if deadline-time.monotonic()<20:break
+                if not any(requires_acta(r) and r.get('actaState')!='available' and not valid(r) for r in pending):break
                 try:
                     res=await page.goto(ROOT+f"?liga={l}&vista=calendar",wait_until="domcontentloaded",timeout=min(25000,max(1000,int((deadline-time.monotonic()-2)*1000))))
                     if res and res.status in (403,429,503):
@@ -307,6 +334,23 @@ async def acts(doc,root,control):
     def verified(k,r):
         v=matches.get(k,{})
         return v.get("status")=="verified" and v.get("statsRevision")==STATS_REVISION and v.get("fingerprint")==r["fingerprint"]
+    def audit_due(k,r,clock):
+        # A published acta can be corrected without changing the final score.
+        # Revisit same-day snapshots after 3 hours and yesterday's after 12,
+        # without endlessly re-reading older verified historical acts.
+        if not verified(k,r) or k not in byid:
+            return False
+        today=clock.date()
+        iso=r.get("iso","")
+        if iso not in (today.isoformat(),(today-timedelta(days=1)).isoformat()):
+            return False
+        try:
+            checked=datetime.fromisoformat(matches[k]["checkedAt"].replace("Z","+00:00"))
+            if checked.utcoffset() is None:
+                return False
+            return clock-checked >= timedelta(hours=3 if iso==today.isoformat() else 12)
+        except (ValueError,TypeError,KeyError):
+            return False
     def promote(k):
         row=byid[k]; row["actaState"]="available";row["actaUrl"]=make_match_url(*ids(row))
         row["actaCheckedAt"]=matches[k].get("checkedAt") or utc_now()
@@ -319,24 +363,45 @@ async def acts(doc,root,control):
     attempts=control.setdefault("windowActAttempts",{})
     # Complete verified acts are final. Incomplete verified acts and acts
     # without verification remain eligible; no cooldown or one-audit cap.
+    clock=datetime.now(timezone.utc)
     pending=[(k,r) for k,r in rows.items() if not verified(k,r)]
     audit_pending=[(k,r) for k,r in rows.items() if verified(k,r) and missing_before.get(k)]
-    clock=datetime.now(timezone.utc)
+    periodic=sorted(((k,r) for k,r in rows.items() if audit_due(k,r,clock)),
+                    key=lambda item:(matches[item[0]].get("checkedAt",""),item[0]))[:4]
+    periodic_keys={k for k,_ in periodic}
     review_keys={k for k in rows if needs_review(byid[k],matches.get(k,{})) and byid[k].get("actaState")=="available"}
-    work=list({k:r for k,r in pending+audit_pending+[(k,rows[k]) for k in review_keys]}.items())
-    if WINDOW_NAME=="live":work=[(k,r) for k,r in work if byid[k].get("actaState")!="available" or k in review_keys]
-    from zonaok_live_finals import live_acta_priority
-    plan=sorted(work,key=lambda x:(*live_acta_priority(byid[x[0]],clock,attempts.get(x[0],"")),-int(x[1]["iso"].replace("-","")),x[0]))[:40]
+    work=list({k:r for k,r in pending+audit_pending+periodic+[(k,rows[k]) for k in review_keys]}.items())
+    # Availability is not completeness: retain unverified and field-gap
+    # candidates even if an earlier import already exposed the acta link.
+    # The existing retry policy and bounded plan still govern all candidates.
+    from zonaok_live_finals import live_acta_priority,acta_retry_due,acta_retry_record
+    retries=control.setdefault("actaRetries",{})
+    deferred=[k for k,r in work if not acta_retry_due(retries.get(k,{}),clock)]
+    work=[(k,r) for k,r in work if k not in deferred]
+    if os.environ.get("ZONAOK_HC_ACTS_FRESH")=="1":
+        from zonaok_live_finals import stamp
+        work=[(k,r) for k,r in work if k not in periodic_keys and not verified(k,r)
+              and (finished:=stamp(byid[k].get("finalDetectedAt") or byid[k].get("scoreUpdatedAt")))
+              and timedelta(0)<=clock-finished<=timedelta(minutes=30)]
+    plan=sorted(work,key=lambda x:(1 if x[0] in periodic_keys and not missing_before.get(x[0]) else 0,
+                                    *live_acta_priority(byid[x[0]],clock,attempts.get(x[0],"")),
+                                    -int(x[1]["iso"].replace("-","")),x[0]))[:40]
     audit_keys={k for k,_ in audit_pending}
     report={"selected":len(plan),"attempted":0,"verified":0,"pending":0,"reasons":{},"reusedVerified":promoted,"matchDiagnostics":{}}
-    previous_audits={k:copy.deepcopy(matches[k]) for k,_ in plan if k in (audit_keys|review_keys) and k in matches and matches[k].get("status")=="verified"}
+    previous_audits={k:copy.deepcopy(matches[k]) for k,_ in plan if k in (audit_keys|review_keys|periodic_keys) and k in matches and matches[k].get("status")=="verified"}
     await run_matches(master,matches,plan,time.monotonic()+(4*60 if WINDOW_NAME=="live" else int(os.environ.get("ZONAOK_ACTES_BUDGET_SECONDS","120"))),report,workers=2 if WINDOW_NAME=="live" else 1)
     control.setdefault("matchDiagnostics",{}).update(report["matchDiagnostics"])
+    for k,diagnostic in report["matchDiagnostics"].items():
+        if k in rows and verified(k,rows[k]):
+            retries.pop(k,None)
+        else:
+            retries[k]=acta_retry_record(retries.get(k,{}),diagnostic,datetime.now(timezone.utc))
+    report["deferredSourceActs"]=deferred
     for k,r in plan:
         if k in matches and str(matches[k].get("checkedAt",""))>=clock.isoformat()[:19]:
             attempts[k]=matches[k]["checkedAt"]
         if verified(k,r) and k in byid:promote(k)
-        if k in (audit_keys|review_keys) and matches.get(k,{}).get("checkedAt") and str(matches[k]["checkedAt"])>=clock.isoformat()[:19]:
+        if k in (audit_keys|review_keys|periodic_keys) and matches.get(k,{}).get("checkedAt") and str(matches[k]["checkedAt"])>=clock.isoformat()[:19]:
             audits[k]=int(audits.get(k,0))+1
             if k in previous_audits and not verified(k,r):
                 matches[k]=previous_audits[k]
@@ -381,6 +446,9 @@ async def acts(doc,root,control):
     before_gaps=sum(len(v) for v in missing_before.values())
     after_gaps=sum(len(v) for v in gaps.values())
     progress=len(remaining)<len(work) or (len(remaining)==len(work) and after_gaps<before_gaps)
+    missing_ids=[r for r in doc["matches"] if requires_acta(r) and r.get("actaState")!="available" and not valid(r)]
+    report["pendingWithoutID"]=len(missing_ids)
+    report["pendingWithoutIDDetails"]=[{k:r.get(k) for k in ("iso","time","competition","home","away")} for r in missing_ids]
     report["readyNext"]=len(remaining) if progress else unattempted
     report["players"]=len(master["players"]);report["appearances"]=len(master["matchAppearances"])
     return report
