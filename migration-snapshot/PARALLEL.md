@@ -1,3 +1,0 @@
-# Funcionament en paral·lel
-
-Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprova el commit publicat a GitHub, sense consultar federacions. Només amb canvis (o desplegament pendent) es valida i replica l'arbre. Els workflows esportius es conserven a `preparacio/.github/workflows`, inactius. El web nou es construeix amb artefactes públics i les mateixes dades. Cloudflare, Push, secrets i repositoris originals no es modifiquen en aquesta fase. No editar el mirall directament; qualsevol canvi independent atura la còpia per preservar-lo. La migració definitiva requereix verificar rutes, sincronització i notificacions, renovar còpies privades, adaptar destinacions i transferir un únic motor actiu.
