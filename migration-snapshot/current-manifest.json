@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "cebb04463e6006dc04964477a68fb9ad6db7628b",
+  "commit": "b6d969b0ce04c8ee74583c4907ff3a1fd20721a7",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1096,6 +1096,11 @@
       "path": "contacte/index.html",
       "mode": "100644",
       "sha": "058d1e9f4001aecb8241cab0919a5cf4a73e59d2"
+    },
+    {
+      "path": "docs/PARALLEL-CORS.md",
+      "mode": "100644",
+      "sha": "300368f33283138dc3e84aaa472e14b2010143f2"
     },
     {
       "path": "docs/PROTOCOL-LECTURA-HC.md",
@@ -3770,7 +3775,7 @@
     {
       "path": "zonaok-stats-worker.js",
       "mode": "100644",
-      "sha": "4c7b77d6a7bfd18ea7cb5f2d7f9913b653de8827"
+      "sha": "2718fbdece10809edf6b869c328e49682a843f7f"
     },
     {
       "path": "zonaok-swipe-back.js",
