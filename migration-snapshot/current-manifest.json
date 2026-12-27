@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "f0af95bab935e9349a83869851e815fd5a6fe8d5",
+  "commit": "d6a5c2dc7f19c45f75e08927a15156eade20bc46",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1250,7 +1250,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "4a6a9225a7b4696cded42c1a8b1c62acec557b92"
+      "sha": "eaf48c8086d9c286a0b64528b688d05457d4c1a4"
     },
     {
       "path": "favorits.js",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "440de5e53763e86d534bef8d01aa566780d401ac"
+      "sha": "dbbd95aaec3997a815c377cb9ae6e94afaa8c22c"
     },
     {
       "path": "inici/index.html",
@@ -1735,7 +1735,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "d667e07f03fbf957f081ce5f13c4303e29da2637"
+      "sha": "6a6f687f56bded9388f0298b40131913395a7052"
     },
     {
       "path": "jugadors.js",
@@ -3060,12 +3060,12 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "b4189f85159b448e0ce88a6f3670f97c00dfae68"
+      "sha": "ed49fb2bdb6b83450f0a43eb98568a6f5f5d0576"
     },
     {
       "path": "torneigs.js",
       "mode": "100644",
-      "sha": "56b5787bac0a82e5da33288de0697c42c40b4699"
+      "sha": "3605efee7182f4c219108cbc83c124bdb5b8b8c0"
     },
     {
       "path": "torneigs/index.html",
@@ -3415,7 +3415,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "bdeab0ca500dbb23b1e78d1e07658568e525f99b"
+      "sha": "5eadcf633f081fa3913ed1d364462ecd01749b1c"
     },
     {
       "path": "zonaok-analytics-consent.js",
@@ -3805,12 +3805,12 @@
     {
       "path": "zonaok-torneigs-publics.js",
       "mode": "100644",
-      "sha": "b671e5088a9109ee00a3cfb7eb605d855276c815"
+      "sha": "75d6f9d2b1dbfa2b375ac4304c2446896442e005"
     },
     {
       "path": "zonaok-torneigs-publics.json",
       "mode": "100644",
-      "sha": "902a360a7562dc4dd9829f75077fb29a1c98ec88"
+      "sha": "83db05778a21d5511ff27c51ae0463dd9df01ff9"
     },
     {
       "path": "zonaok-tots-actes.json",
