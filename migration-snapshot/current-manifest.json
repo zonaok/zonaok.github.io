@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "bf7d4a4649f3951700f15cc47514dc06869c484c",
+  "commit": "af88e523a0c13dc260563e0d44c73e8c8c0c374d",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -2990,7 +2990,7 @@
     {
       "path": "tests/test_torneigs_quadre_automatic.cjs",
       "mode": "100644",
-      "sha": "3872be7a106d66be17f23d7456bfde19e98a82c6"
+      "sha": "bf24861e9218d5f2be94e86eae74452eb3adc0bd"
     },
     {
       "path": "tests/test_training_calendar.cjs",
@@ -3065,12 +3065,12 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "c23fb944fca01ed09bf2b699411cb7c7b125a97a"
+      "sha": "1c73ce4d720211c17a3fb4c6452a9125f79865c4"
     },
     {
       "path": "torneigs.js",
       "mode": "100644",
-      "sha": "71857aec4ad46afb56bcc6748256587a144f9ff6"
+      "sha": "b2e24cac81c8227907abf7300820d30d9febc48b"
     },
     {
       "path": "torneigs/index.html",
