@@ -15,3 +15,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 2026-12-27 14:09 CET: font d6a5c2dc7f19c45f75e08927a15156eade20bc46: final Aleví 2–2, La Picadinha campiona per faltes directes; 8 resultats més de Benjamí i Infantil. Sincronització del catàleg i lectura del desempat.
 
 - 2026-12-27 21:32 CET: font 89d66307d992f07e40fd2401ade1befbb012ccc8: 14 resultats nous i una correcció de punts a Caldes; 37/47 marcadors, classificacions definitives de grups i encreuaments confirmats de Benjamí i Infantil.
+
+- 2026-12-27 21:37 CET: font f1d56a2ca230180c25b7fe437dea5a2ea44d9b95: lector compartit dels resultats oficials Horta, classificacions i quadre validats en proves locals sense dades fictícies a producció; prepara seguiment 2–3 de gener.
