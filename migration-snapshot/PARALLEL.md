@@ -13,3 +13,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 2026-12-27 12:17 CET: font f0af95bab935e9349a83869851e815fd5a6fe8d5: resultats de les dues semifinals d’Aleví de Caldes i final ICE BREAKERS – La Picadinha confirmada; sincronització del catàleg públic.
 
 - 2026-12-27 14:09 CET: font d6a5c2dc7f19c45f75e08927a15156eade20bc46: final Aleví 2–2, La Picadinha campiona per faltes directes; 8 resultats més de Benjamí i Infantil. Sincronització del catàleg i lectura del desempat.
+
+- 2026-12-27 21:32 CET: font 89d66307d992f07e40fd2401ade1befbb012ccc8: 14 resultats nous i una correcció de punts a Caldes; 37/47 marcadors, classificacions definitives de grups i encreuaments confirmats de Benjamí i Infantil.
