@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "89d66307d992f07e40fd2401ade1befbb012ccc8",
+  "commit": "f1d56a2ca230180c25b7fe437dea5a2ea44d9b95",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1250,7 +1250,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "eaf48c8086d9c286a0b64528b688d05457d4c1a4"
+      "sha": "27ddde4150a00e9a8d142c60ab07147276c7b268"
     },
     {
       "path": "favorits.js",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "dbbd95aaec3997a815c377cb9ae6e94afaa8c22c"
+      "sha": "bc99ab9028807f31c92933f12c77287ef6387e4d"
     },
     {
       "path": "inici/index.html",
@@ -1735,7 +1735,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "6a6f687f56bded9388f0298b40131913395a7052"
+      "sha": "e8dd3e4012f95a86807eb6efdf3860ddb6b509e9"
     },
     {
       "path": "jugadors.js",
@@ -2968,6 +2968,11 @@
       "sha": "999a0d34d511722820b2b4168406832ba951477f"
     },
     {
+      "path": "tests/test_torneig_horta_feed.cjs",
+      "mode": "100644",
+      "sha": "9ff68e4cc47b66c34113bafd5d1c15e3608aebf4"
+    },
+    {
       "path": "tests/test_torneig_public.cjs",
       "mode": "100644",
       "sha": "2566f1b7aa629f294e8a0b51d40998320ab2eb09"
@@ -3060,12 +3065,12 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "ed49fb2bdb6b83450f0a43eb98568a6f5f5d0576"
+      "sha": "c23fb944fca01ed09bf2b699411cb7c7b125a97a"
     },
     {
       "path": "torneigs.js",
       "mode": "100644",
-      "sha": "3605efee7182f4c219108cbc83c124bdb5b8b8c0"
+      "sha": "71857aec4ad46afb56bcc6748256587a144f9ff6"
     },
     {
       "path": "torneigs/index.html",
@@ -3415,7 +3420,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "5eadcf633f081fa3913ed1d364462ecd01749b1c"
+      "sha": "dff42028b5489e8334a42509b7acdd79819796d2"
     },
     {
       "path": "zonaok-analytics-consent.js",
@@ -3805,7 +3810,7 @@
     {
       "path": "zonaok-torneigs-publics.js",
       "mode": "100644",
-      "sha": "75d6f9d2b1dbfa2b375ac4304c2446896442e005"
+      "sha": "8f4071764e78d6e27e3274223a5fbfc69a8243ea"
     },
     {
       "path": "zonaok-torneigs-publics.json",
