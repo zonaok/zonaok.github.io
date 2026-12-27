@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "a1ddcdfddaaf3a81ffb0de8ffd516739325cff9a",
+  "commit": "0294c66c5b9f4f2c70ffeabe19fdc925d3eb2aed",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1250,7 +1250,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "e5e79b8f2a15799c66d9e52a3063f5c6590f9954"
+      "sha": "6c05919488cf8796868a0c74935158dd2efebcbe"
     },
     {
       "path": "favorits.js",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "4edbd6a3744c5d16de3db7f2475989a8ae22f679"
+      "sha": "6fce3c83e03b2d03071d90c3e27bdef0f5038d1c"
     },
     {
       "path": "inici/index.html",
@@ -1735,7 +1735,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "f81cb89308f2a5956f8ec08f0a6acc11d974a668"
+      "sha": "5aef7e24810b6569892ed29b8a1031f5cafa5800"
     },
     {
       "path": "jugadors.js",
@@ -1775,7 +1775,7 @@
     {
       "path": "notificacions.html",
       "mode": "100644",
-      "sha": "30e2e0c59535662ff8653f0f301d33edd3d1da02"
+      "sha": "80c98a2c6ee0e555525c454bc56f13abfbd3bb4b"
     },
     {
       "path": "notificacions/index.html",
@@ -3710,7 +3710,7 @@
     {
       "path": "zonaok-promocions.js",
       "mode": "100644",
-      "sha": "a8aea5d1f0e9952048b5403d510e7fa4460c9751"
+      "sha": "bfce53f2bc9b229c7f7d10e07ddbd8f46f14bf95"
     },
     {
       "path": "zonaok-pronostic.css",
