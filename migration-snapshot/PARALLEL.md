@@ -19,3 +19,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 2026-12-27 21:37 CET: font f1d56a2ca230180c25b7fe437dea5a2ea44d9b95: lector compartit dels resultats oficials Horta, classificacions i quadre validats en proves locals sense dades fictícies a producció; prepara seguiment 2–3 de gener.
 
 - 2026-12-27 22:02 CET: font bf7d4a4649f3951700f15cc47514dc06869c484c: resultats 5è–6è i 7è–8è Aleví Caldes, 39/47 marcadors.
+
+- 2026-12-27 22:04 CET: font af88e523a0c13dc260563e0d44c73e8c8c0c374d: esquemes de torneig amb 5è–6è i 7è–8è a la mateixa fila, 3r–4t centrat a sota i final al final.
