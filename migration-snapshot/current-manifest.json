@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "9d65be80509bd9e254aff8bb8784712f95fa9be5",
+  "commit": "a3eeb1045c963a2e1ceffe62c5f4969d8ce3b6d7",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1250,7 +1250,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "b94536405cf76b653830920de6d408792178cf42"
+      "sha": "6f8a5bd97d7a26f93dd7e0dd5e466e5474d1bc1b"
     },
     {
       "path": "favorits.js",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "faf477f7f16efceaf4670a4d28107301e08d9340"
+      "sha": "1edb5d03b9b3ff271707c022ac70d855a627c43c"
     },
     {
       "path": "inici/index.html",
@@ -1735,7 +1735,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "b70211c84e943a3f5079ebe570998f3447e87936"
+      "sha": "39bd7643e3850c0358739b29dc5e605255d93a4d"
     },
     {
       "path": "jugadors.js",
@@ -2560,7 +2560,7 @@
     {
       "path": "tests/test_amistosos_results_order.cjs",
       "mode": "100644",
-      "sha": "c304ad8b8f8f533cbd079d2c029e0811fbd91aec"
+      "sha": "0a18b0f49e988efdc35aa31169610bb98ede6d17"
     },
     {
       "path": "tests/test_amistosos_targetes.cjs",
@@ -2970,7 +2970,7 @@
     {
       "path": "tests/test_torneig_favorit_home_resume.cjs",
       "mode": "100644",
-      "sha": "4acb09224db68f0bc06095317be1b4fb15b7014f"
+      "sha": "4886c28c3f72c47d7a115ea47665eaeff0846207"
     },
     {
       "path": "tests/test_torneig_horta_feed.cjs",
@@ -3070,7 +3070,7 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "4e2a414294fdf009d972cfa3d76ec6c1676220a1"
+      "sha": "93288f601f363bab150646da57bf6879c36eb4cc"
     },
     {
       "path": "torneigs.js",
@@ -3425,7 +3425,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "e59077f7b4de659918152aa111f403a707ec9a3c"
+      "sha": "478fb93dd1f64711b851b9f7c82ab5117fe495aa"
     },
     {
       "path": "zonaok-analytics-consent.js",
