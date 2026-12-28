@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "3d01289a6a0042c162acaa996280aa5ca41646b1",
+  "commit": "afb373e86b1a07812c5e27f5d8998d826a484576",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "562eb1265c4a2644a54f04f1b024b62f55cd47d2"
+      "sha": "27ff8352dd8083695b172ef9497a9397a46facb5"
     },
     {
       "path": "inici/index.html",
@@ -2830,7 +2830,7 @@
     {
       "path": "tests/test_profile_origin.mjs",
       "mode": "100644",
-      "sha": "d26abe8791e035c93335cb5b724e55f1bb94ef12"
+      "sha": "32e0f46a992c506b352f8d3ef699c89a5349ee4e"
     },
     {
       "path": "tests/test_profile_sync.mjs",
@@ -3705,7 +3705,7 @@
     {
       "path": "zonaok-profile-sync.js",
       "mode": "100644",
-      "sha": "776fc40d37932926d216b54e34275ec54aab47ff"
+      "sha": "cdda7af31d2cb44f570ee93504622e08a5de8c43"
     },
     {
       "path": "zonaok-profile.css",
