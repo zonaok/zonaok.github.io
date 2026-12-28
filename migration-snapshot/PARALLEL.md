@@ -27,3 +27,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 28/12/2026: sincronització de la tipografia i els noms d’equips de l’original (`9d65be80509bd9e254aff8bb8784712f95fa9be5`), sense modificar catàlegs ni activar un segon importador.
 
 - 28/12/2026: correcció d’Inici amb càrregues tardanes de torneigs i còpies privades (`a3eeb1045c963a2e1ceffe62c5f4969d8ce3b6d7`); provada amb WebKit, sense modificar dades.
+
+- 28/12/2026: sincronització de favorits de torneigs validada a dos dispositius de prova (origen 3d01289a6a0042c162acaa996280aa5ca41646b1); actualització del mirall sense segon importador.
