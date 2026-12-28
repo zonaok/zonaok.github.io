@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "afb373e86b1a07812c5e27f5d8998d826a484576",
+  "commit": "02d7c2733f269a829c42bb784553abddecbfe286",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1680,7 +1680,7 @@
     {
       "path": "imports/push-plan.json",
       "mode": "100644",
-      "sha": "e2cf0d8c1383b23bacf8d9af5a457304c96cf9c1"
+      "sha": "5c7146d9219e5b2731e396961103a3cf6dcea251"
     },
     {
       "path": "imports/tots-agenda-import.json",
