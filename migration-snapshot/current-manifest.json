@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "c3fb6a0957c959477e8ebd22567723a3047a88ca",
+  "commit": "e444b6c9d43f161d2927913f64f4b1b5685d5cdd",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -3830,7 +3830,7 @@
     {
       "path": "zonaok-tots-partits.json",
       "mode": "100644",
-      "sha": "8228b19a07fcac35b2b47f8186570e438a4f0898"
+      "sha": "5f9f60321fceeb12e2bc3da66ec50a97d2ebd320"
     },
     {
       "path": "zonaok-tots-resultats-7dies.json",
