@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "4862bc1cc90abc0fb345836eacbdf0922d248de5",
+  "commit": "9d65be80509bd9e254aff8bb8784712f95fa9be5",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -310,7 +310,7 @@
     {
       "path": ".github/workflows/zonaok-pages-selective.yml",
       "mode": "100644",
-      "sha": "edd00ca948bba8ece6ce875c46ccbacfdd9288f2"
+      "sha": "c566407462cc894d7bbfa9631829405436b45dde"
     },
     {
       "path": ".github/workflows/zonaok-pronostic-estabilitat.yml",
@@ -935,7 +935,7 @@
     {
       "path": "ajuda.html",
       "mode": "100644",
-      "sha": "83e321ac4fd2913eaed3b9709bc83767f0dc9758"
+      "sha": "0eb59ae07514f7e6046a6b43ee2631c44b90d96f"
     },
     {
       "path": "ajuda/index.html",
@@ -970,7 +970,7 @@
     {
       "path": "circulars-arc.html",
       "mode": "100644",
-      "sha": "26e7c1fa0ff5d180a8a856a23cd0455651a7c4fb"
+      "sha": "6987ca3ce4b3aa7d407879ffa0603f4c436044b8"
     },
     {
       "path": "circulars-arc/index.html",
@@ -980,7 +980,7 @@
     {
       "path": "circulars-fecapa.html",
       "mode": "100644",
-      "sha": "fccc6163c16525947c8a54a02390545b39137d4e"
+      "sha": "99935200b76e34e62c6d9dc2462bee1e6448f4c9"
     },
     {
       "path": "circulars-fecapa/index.html",
@@ -990,7 +990,7 @@
     {
       "path": "circulars-rfep.html",
       "mode": "100644",
-      "sha": "556226a260f7c575509b4943802373fe6f480656"
+      "sha": "c54ab256401384177ee5c45c244f4efc4ca7a36b"
     },
     {
       "path": "circulars-rfep/index.html",
@@ -1000,7 +1000,7 @@
     {
       "path": "circulars.html",
       "mode": "100644",
-      "sha": "f02d0abbdc6d7e4aa0d953d6211fa40f19e54506"
+      "sha": "6ab9b17df8ac4ccd729533f3b46f6b7b563288bc"
     },
     {
       "path": "circulars/index.html",
@@ -1090,7 +1090,7 @@
     {
       "path": "clubs.html",
       "mode": "100644",
-      "sha": "3c9a9a43d56895108135802dfe46925191271dee"
+      "sha": "131a39d471f3037f2af1aa0b6c137c1cf4075f93"
     },
     {
       "path": "clubs/index.html",
@@ -1245,17 +1245,17 @@
     {
       "path": "favorits.css",
       "mode": "100644",
-      "sha": "41a4090b4ee3a5bf8ac2c3bf717724f4dc8312c3"
+      "sha": "2692be3fc81baca541de9fbdeaf0126abd23e40a"
     },
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "fd24f021df75a49f8c4d02926ce8f808ebaa1935"
+      "sha": "b94536405cf76b653830920de6d408792178cf42"
     },
     {
       "path": "favorits.js",
       "mode": "100644",
-      "sha": "564e3fc0d0bfebea0cf4bbf4fef76cf816981953"
+      "sha": "f2111140a94e65fa4de208d7046eccb47be06ac1"
     },
     {
       "path": "favorits/index.html",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "0cde9d271b32db71decf8f9aea7922f481154f58"
+      "sha": "faf477f7f16efceaf4670a4d28107301e08d9340"
     },
     {
       "path": "inici/index.html",
@@ -1735,7 +1735,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "b086e59819dbe4fe05a1a089c03b86f236660f44"
+      "sha": "b70211c84e943a3f5079ebe570998f3447e87936"
     },
     {
       "path": "jugadors.js",
@@ -1775,7 +1775,7 @@
     {
       "path": "notificacions.html",
       "mode": "100644",
-      "sha": "9fc3b670774aa64352f475ce176beec75725d74a"
+      "sha": "3fb8f85fbfdb36a4d30f042472868db934c19c48"
     },
     {
       "path": "notificacions/index.html",
@@ -1820,7 +1820,7 @@
     {
       "path": "que-es-zonaok.html",
       "mode": "100644",
-      "sha": "2f4e87c56228e042b6f5aace33fe3d284c4370e2"
+      "sha": "5ee0aae5d284b2565acc60a0ee5809130cceef42"
     },
     {
       "path": "que-es-zonaok/index.html",
@@ -2330,7 +2330,7 @@
     {
       "path": "scripts/zonaok_push_agenda_changes.py",
       "mode": "100644",
-      "sha": "c12a521f983114d88ce8d887c2966dbbce44a0a2"
+      "sha": "19c3e4efdc8080e2869267305b281a889368e538"
     },
     {
       "path": "scripts/zonaok_push_direct.py",
@@ -2425,7 +2425,7 @@
     {
       "path": "style.css",
       "mode": "100644",
-      "sha": "2495864ddbbbc0300e6b111a29d32634cd0fc16d"
+      "sha": "6845cc80ac71a25e86892faa8cd873acfe3f81aa"
     },
     {
       "path": "tests/audit_player_totals.cjs",
@@ -2850,7 +2850,7 @@
     {
       "path": "tests/test_push_agenda_changes.py",
       "mode": "100644",
-      "sha": "d92b90b0a45c6d77ef660497d46dff3f96b22206"
+      "sha": "a535fd737ee655a2a737e38f1f0a8d5e3c6c9c25"
     },
     {
       "path": "tests/test_push_direct.py",
@@ -3065,17 +3065,17 @@
     {
       "path": "torneigs.css",
       "mode": "100644",
-      "sha": "72bd112191f226e9b2d663965eb2c2621970158d"
+      "sha": "d1837f13fda66988bb6e24936d5a716596054008"
     },
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "543ba169a7560bfd4be12333263ee53d8577febc"
+      "sha": "4e2a414294fdf009d972cfa3d76ec6c1676220a1"
     },
     {
       "path": "torneigs.js",
       "mode": "100644",
-      "sha": "b2e24cac81c8227907abf7300820d30d9febc48b"
+      "sha": "176dbd14bcbd5f9ed939e701f9dab7f0f45892fa"
     },
     {
       "path": "torneigs/index.html",
@@ -3805,7 +3805,7 @@
     {
       "path": "zonaok-team-name-fit.js",
       "mode": "100644",
-      "sha": "891c4b6740ff65c174a7ee249b825b8bedd0ad94"
+      "sha": "04caef207f7abb99c238e76e7549a9ee51d31bb5"
     },
     {
       "path": "zonaok-torneig-equips.json",
