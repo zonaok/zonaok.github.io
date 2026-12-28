@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "a3eeb1045c963a2e1ceffe62c5f4969d8ce3b6d7",
+  "commit": "3d01289a6a0042c162acaa996280aa5ca41646b1",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1250,12 +1250,12 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "6f8a5bd97d7a26f93dd7e0dd5e466e5474d1bc1b"
+      "sha": "5c1666d42e59c98fb27af13fa585852bf6826f62"
     },
     {
       "path": "favorits.js",
       "mode": "100644",
-      "sha": "f2111140a94e65fa4de208d7046eccb47be06ac1"
+      "sha": "3b5ea3942e02845e7f323d1771154ac511e48a7b"
     },
     {
       "path": "favorits/index.html",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "1edb5d03b9b3ff271707c022ac70d855a627c43c"
+      "sha": "562eb1265c4a2644a54f04f1b024b62f55cd47d2"
     },
     {
       "path": "inici/index.html",
@@ -2830,7 +2830,7 @@
     {
       "path": "tests/test_profile_origin.mjs",
       "mode": "100644",
-      "sha": "d33c6caa1161d5c67938a93d5262055ff30eef8b"
+      "sha": "d26abe8791e035c93335cb5b724e55f1bb94ef12"
     },
     {
       "path": "tests/test_profile_sync.mjs",
@@ -2970,7 +2970,7 @@
     {
       "path": "tests/test_torneig_favorit_home_resume.cjs",
       "mode": "100644",
-      "sha": "4886c28c3f72c47d7a115ea47665eaeff0846207"
+      "sha": "c8b87499c13433390dc47a4f8029a719a393451a"
     },
     {
       "path": "tests/test_torneig_horta_feed.cjs",
@@ -3705,7 +3705,7 @@
     {
       "path": "zonaok-profile-sync.js",
       "mode": "100644",
-      "sha": "d75ffa35d771041fa35ce584534fbaf22b35384d"
+      "sha": "776fc40d37932926d216b54e34275ec54aab47ff"
     },
     {
       "path": "zonaok-profile.css",
