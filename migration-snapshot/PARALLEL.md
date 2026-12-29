@@ -45,3 +45,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 29/12/2026: dates i hores del campus ajustades al visor de dues targetes, origen `788c7536beb6a6beff9db4a8cece0487df6f524f`.
 
 - 29/12/2026: accés de codis al menú verificat pel servidor, origen `ab7f999c7999079293065a2db33cded91eb3b689`.
+
+- 29/12/2026: Mes complet al resum de campus i a la setmana d’Inici; sincronització des del commit d’origen `502dd4a383d92c65d22782451d0d2bee5c1ff871`.
