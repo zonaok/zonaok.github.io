@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "788c7536beb6a6beff9db4a8cece0487df6f524f",
+  "commit": "ab7f999c7999079293065a2db33cded91eb3b689",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -930,17 +930,17 @@
     {
       "path": "activate-training-editor.html",
       "mode": "100644",
-      "sha": "0a70a9ff29a2cd9c326b4a804764fe46a310ecae"
+      "sha": "8c077a81745b45f848d21702ddba131f8056ba0e"
     },
     {
       "path": "activate-training-editor.js",
       "mode": "100644",
-      "sha": "0e452c1572901aaa9ccfc403d2878c3b9616e490"
+      "sha": "37ab4ad5f59ed6c056b4c4ffb2358b1edfb8cb1a"
     },
     {
       "path": "ajuda.html",
       "mode": "100644",
-      "sha": "64bd8693af8386aedf2a3fb16194ccf083d2724e"
+      "sha": "95013cc8b4e4184d051b7435283c31167096a09b"
     },
     {
       "path": "ajuda/index.html",
@@ -975,7 +975,7 @@
     {
       "path": "circulars-arc.html",
       "mode": "100644",
-      "sha": "606674a8caf63a537f63e34631cf0044a4962732"
+      "sha": "f8fd3bc53b1c9d2b95c82042d8a610bab9e80b9c"
     },
     {
       "path": "circulars-arc/index.html",
@@ -985,7 +985,7 @@
     {
       "path": "circulars-fecapa.html",
       "mode": "100644",
-      "sha": "1ebd186a43a5772fe150d4dd1445aa9fa084a3bc"
+      "sha": "275dec89dfeeff6c47473e3fabfe77e3dd01ef56"
     },
     {
       "path": "circulars-fecapa/index.html",
@@ -995,7 +995,7 @@
     {
       "path": "circulars-rfep.html",
       "mode": "100644",
-      "sha": "7cb09ded1df8bf25ed3006e5b37e651221f89d04"
+      "sha": "713fd1c2f16cc222aef634d1147fc1474ace0925"
     },
     {
       "path": "circulars-rfep/index.html",
@@ -1005,7 +1005,7 @@
     {
       "path": "circulars.html",
       "mode": "100644",
-      "sha": "3cb145bff8ff7b3c7d0cf76d5e5106ec5e7fd8d5"
+      "sha": "a229c2243c0ed7b2d519b5557d17183958949c3c"
     },
     {
       "path": "circulars/index.html",
@@ -1045,7 +1045,7 @@
     {
       "path": "cloudflare/zonaok-trainings/admin-device.test.mjs",
       "mode": "100644",
-      "sha": "8fef589709cf27c3da8a16c5dca199d3acf8083f"
+      "sha": "5667055dc6dd3aa62c3cf0753a7f8634114ecc9d"
     },
     {
       "path": "cloudflare/zonaok-trainings/canonical.test.mjs",
@@ -1090,7 +1090,7 @@
     {
       "path": "cloudflare/zonaok-trainings/worker.mjs",
       "mode": "100644",
-      "sha": "130f15b20d15fc11eddec68b545b8001dd97c5e9"
+      "sha": "d7c132a250a7e67c120fc06c2c7dfa0817739a17"
     },
     {
       "path": "cloudflare/zonaok-trainings/worker.test.mjs",
@@ -1100,7 +1100,7 @@
     {
       "path": "clubs.html",
       "mode": "100644",
-      "sha": "4798199f0bfb73a7e17a8c0657161af2bb68b5f0"
+      "sha": "0d048afb82b1c3b65a1248d6aef58558ba62eca2"
     },
     {
       "path": "clubs/index.html",
@@ -1260,7 +1260,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "55e1b538cd4e3835971977bd862f1e0647f97bb9"
+      "sha": "cef380374c74694626cad1dcb9755fbb7994d0ac"
     },
     {
       "path": "favorits.js",
@@ -1705,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "4865ab32a0feada86e77e6378cbcf6f722fc3d54"
+      "sha": "e13b58a25707deae5e99bcaa3af231e919b08507"
     },
     {
       "path": "inici/index.html",
@@ -1745,7 +1745,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "240ffff38469b10556577e54b47d31475c1db6e7"
+      "sha": "08441a60db210873471947d783dc23f787f240f5"
     },
     {
       "path": "jugadors.js",
@@ -1785,7 +1785,7 @@
     {
       "path": "notificacions.html",
       "mode": "100644",
-      "sha": "bfe530291c2041941b4345cdb28056c5c1bdaaeb"
+      "sha": "b5c24726dbf3880da4b6821b8090d621cf21a50e"
     },
     {
       "path": "notificacions/index.html",
@@ -1830,7 +1830,7 @@
     {
       "path": "que-es-zonaok.html",
       "mode": "100644",
-      "sha": "5f43054b7cce03f3ed13b37d99596a72f62fa88f"
+      "sha": "282239e72e5f5e31a7642da66d23413e3d7e7b28"
     },
     {
       "path": "que-es-zonaok/index.html",
@@ -3750,7 +3750,7 @@
     {
       "path": "zonaok-profile.js",
       "mode": "100644",
-      "sha": "d22b8227d38a7f10ee352b876fc13d9d9de0dc43"
+      "sha": "79baee031b28b581611e16aa16fea0d25c071fc3"
     },
     {
       "path": "zonaok-promocions.js",
