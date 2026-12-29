@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "a4b3660f2f5254be1a2d5eee362acae67f02771f",
+  "commit": "8a385d2f7a67264b6e9e14cb039c21026ddac8c8",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1260,7 +1260,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "42352b243ba1db9592a067ef19e71800171a75ce"
+      "sha": "55e1b538cd4e3835971977bd862f1e0647f97bb9"
     },
     {
       "path": "favorits.js",
@@ -1705,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "f6b353292a009a4f91c030432e11fefd16be2aa9"
+      "sha": "3e654f180dedd0a49e3755bff2ca96c8cc5b1091"
     },
     {
       "path": "inici/index.html",
@@ -1745,7 +1745,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "6d09e816af2f9a95274e1753440840cf00ada0e0"
+      "sha": "240ffff38469b10556577e54b47d31475c1db6e7"
     },
     {
       "path": "jugadors.js",
@@ -2588,6 +2588,11 @@
       "sha": "83164cc9d9814f697f760c65b75523ce05b71575"
     },
     {
+      "path": "tests/test_calendar_export.cjs",
+      "mode": "100644",
+      "sha": "c63ec5578d30c04516ab00b70f1de96c6f0db5bb"
+    },
+    {
       "path": "tests/test_calendari_real_v6.py",
       "mode": "100644",
       "sha": "b7361a9e319fa3feaf0fa365b0cd37cd26e243e0"
@@ -3085,7 +3090,7 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "af50b77491caac0ea9d0d7795cb5244907958656"
+      "sha": "f3cd62d94cff317e09b1d928fd6d2f2b2454ffa7"
     },
     {
       "path": "torneigs.js",
@@ -3400,7 +3405,7 @@
     {
       "path": "zonaok-agenda-groups.css",
       "mode": "100644",
-      "sha": "96767e3f1e6b309b1c8bba60875d06c810e563a5"
+      "sha": "cf6dfb9201256b61754ef76922656cb9db08bd13"
     },
     {
       "path": "zonaok-ajuda-filtres.png",
@@ -3445,7 +3450,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "f356d6299d7075e89b1dd8400dec6676b5785573"
+      "sha": "9dcd1c23bd8d1a1784b9ae686046f864e74ee896"
     },
     {
       "path": "zonaok-analytics-consent.js",
@@ -3476,6 +3481,16 @@
       "path": "zonaok-arc-sessions.json",
       "mode": "100644",
       "sha": "ef98c046b200f246ebbeab1d24e0249ca6834a23"
+    },
+    {
+      "path": "zonaok-calendar-export.css",
+      "mode": "100644",
+      "sha": "e4cce69e384d65844f251c17135df4c9b62b932a"
+    },
+    {
+      "path": "zonaok-calendar-export.js",
+      "mode": "100644",
+      "sha": "f0f190c2615dd3ea1bd13d08a2082a02b27041b3"
     },
     {
       "path": "zonaok-capcalera.css",
