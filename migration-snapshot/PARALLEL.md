@@ -37,3 +37,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 29/12/2026: Favorits per campus i categories reals, publicació des de l'origen `0adbd138781688d7497d0f31a9360e507c3a5d1c`.
 
 - 29/12/2026: selecció dels dies dels campus a Favorits i agenda, origen `458b9f4cff3057eb88d2e7a90e2e957fd6526a90`.
+
+- 29/12/2026: activació de l’edició pública per dispositiu amb verificació del servidor, origen `a4b3660f2f5254be1a2d5eee362acae67f02771f`.
