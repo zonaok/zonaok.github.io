@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "8a385d2f7a67264b6e9e14cb039c21026ddac8c8",
+  "commit": "788c7536beb6a6beff9db4a8cece0487df6f524f",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1705,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "3e654f180dedd0a49e3755bff2ca96c8cc5b1091"
+      "sha": "4865ab32a0feada86e77e6378cbcf6f722fc3d54"
     },
     {
       "path": "inici/index.html",
@@ -3405,7 +3405,7 @@
     {
       "path": "zonaok-agenda-groups.css",
       "mode": "100644",
-      "sha": "cf6dfb9201256b61754ef76922656cb9db08bd13"
+      "sha": "c292f223c440758a3a5702bea7ccff6906fede82"
     },
     {
       "path": "zonaok-ajuda-filtres.png",
