@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "814cfdbe7bcf49dda491cecead6ea457e28fc083",
+  "commit": "f04431d4a3818ec78612ec7faa4107ab0a7fd7db",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -940,7 +940,7 @@
     {
       "path": "ajuda.html",
       "mode": "100644",
-      "sha": "4b3abc1ed21ab96ae5d195a9ce425d4f9a2dbc91"
+      "sha": "5bae94a1222996817d83e43073259d9a345ecd42"
     },
     {
       "path": "ajuda/index.html",
@@ -975,7 +975,7 @@
     {
       "path": "circulars-arc.html",
       "mode": "100644",
-      "sha": "4adbd6b741ce9c8ddd167a94993e618a9ce2d32b"
+      "sha": "ef88dd99f4c65b189a16b65a21298e239764ca59"
     },
     {
       "path": "circulars-arc/index.html",
@@ -985,7 +985,7 @@
     {
       "path": "circulars-fecapa.html",
       "mode": "100644",
-      "sha": "7874eb5bf7f1e044a4ea64b4df5bfe6c1292990e"
+      "sha": "b1fcdf245e16df70c3bbc6d599a50efa6073e888"
     },
     {
       "path": "circulars-fecapa/index.html",
@@ -995,7 +995,7 @@
     {
       "path": "circulars-rfep.html",
       "mode": "100644",
-      "sha": "c5db32572c01cf0332956946096e10bc661a4bb4"
+      "sha": "3b8e223f1ac270d2edd3a20a24054a03d65a44d1"
     },
     {
       "path": "circulars-rfep/index.html",
@@ -1005,7 +1005,7 @@
     {
       "path": "circulars.html",
       "mode": "100644",
-      "sha": "a58ac3f5200c7c9ea96f1a341409891cc9829864"
+      "sha": "b9fdc1e9afa2f358ca6eaee5705b7fbb4e0a364a"
     },
     {
       "path": "circulars/index.html",
@@ -1100,7 +1100,7 @@
     {
       "path": "clubs.html",
       "mode": "100644",
-      "sha": "4dd46e09bc5f8372366204bd47e991c26f0444b7"
+      "sha": "707bad4f82cad277c7bc76a2de2661c84172fa5c"
     },
     {
       "path": "clubs/index.html",
@@ -1260,7 +1260,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "cb48118b5c06920986ae0ffcbde1308c57736302"
+      "sha": "add1c76cb9079ce5fa08610af61aea35846612d8"
     },
     {
       "path": "favorits.js",
@@ -1705,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "29aed06efb54e5d7581767337731b25640322217"
+      "sha": "493f24085e9c5ad9d809c33db37e9f4ed4c59ca8"
     },
     {
       "path": "inici/index.html",
@@ -1745,7 +1745,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "34c75052ce5c95984a58b948afa32edd58886c60"
+      "sha": "bcc7408a422f44d5117b97a49de0b8de009f534c"
     },
     {
       "path": "jugadors.js",
@@ -1785,7 +1785,7 @@
     {
       "path": "notificacions.html",
       "mode": "100644",
-      "sha": "8f4829578ed758bc8c17a114a06cab1bc5c3f702"
+      "sha": "c42953b304d9b67e42d80a00a8ba910b35681031"
     },
     {
       "path": "notificacions/index.html",
@@ -1830,7 +1830,7 @@
     {
       "path": "que-es-zonaok.html",
       "mode": "100644",
-      "sha": "a2d988a8c1a1ab1e8e4cdb447a16b71a081e1b96"
+      "sha": "7741b3d8dafb627116c34c5d38e700df706ff9c9"
     },
     {
       "path": "que-es-zonaok/index.html",
@@ -3095,7 +3095,7 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "b5e39bc5d9c5173218a5fbde16a8db3182216f31"
+      "sha": "ef050cca7fd8e88ce296f94daaa34e3161e22dd6"
     },
     {
       "path": "torneigs.js",
@@ -3760,7 +3760,7 @@
     {
       "path": "zonaok-promocions.js",
       "mode": "100644",
-      "sha": "9838cc84a479cc8eeb463ae9e27d2c60dee21b4e"
+      "sha": "b7a4b6e46e68af6b7afb234b0dbc1ec6e660e7b0"
     },
     {
       "path": "zonaok-pronostic.css",
