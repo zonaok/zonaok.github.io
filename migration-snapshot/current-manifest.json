@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "b3efb6fa12df79f715f0138fc45b798edf78e11d",
+  "commit": "814cfdbe7bcf49dda491cecead6ea457e28fc083",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -940,7 +940,7 @@
     {
       "path": "ajuda.html",
       "mode": "100644",
-      "sha": "5244cae8f7e8fe47a68b80a8474e50827231b99b"
+      "sha": "4b3abc1ed21ab96ae5d195a9ce425d4f9a2dbc91"
     },
     {
       "path": "ajuda/index.html",
@@ -975,7 +975,7 @@
     {
       "path": "circulars-arc.html",
       "mode": "100644",
-      "sha": "b667e69eea02e58b0b789b096e0df48f5293c6e9"
+      "sha": "4adbd6b741ce9c8ddd167a94993e618a9ce2d32b"
     },
     {
       "path": "circulars-arc/index.html",
@@ -985,7 +985,7 @@
     {
       "path": "circulars-fecapa.html",
       "mode": "100644",
-      "sha": "c1e4ee3b3d3eba5c1a7e8b02d1f705149e9170c6"
+      "sha": "7874eb5bf7f1e044a4ea64b4df5bfe6c1292990e"
     },
     {
       "path": "circulars-fecapa/index.html",
@@ -995,7 +995,7 @@
     {
       "path": "circulars-rfep.html",
       "mode": "100644",
-      "sha": "e4777d1915e1c25d13c1fcbca1defbf029218688"
+      "sha": "c5db32572c01cf0332956946096e10bc661a4bb4"
     },
     {
       "path": "circulars-rfep/index.html",
@@ -1005,7 +1005,7 @@
     {
       "path": "circulars.html",
       "mode": "100644",
-      "sha": "b9fd3af52b1d947ed0a6e854eb6d953fd232219c"
+      "sha": "a58ac3f5200c7c9ea96f1a341409891cc9829864"
     },
     {
       "path": "circulars/index.html",
@@ -1100,7 +1100,7 @@
     {
       "path": "clubs.html",
       "mode": "100644",
-      "sha": "cea858694545530de17df502eb1b56b4b3d68844"
+      "sha": "4dd46e09bc5f8372366204bd47e991c26f0444b7"
     },
     {
       "path": "clubs/index.html",
@@ -1260,7 +1260,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "7cea54146b97d0c1c7602e977a8a71e9b596154b"
+      "sha": "cb48118b5c06920986ae0ffcbde1308c57736302"
     },
     {
       "path": "favorits.js",
@@ -1690,7 +1690,7 @@
     {
       "path": "imports/push-plan.json",
       "mode": "100644",
-      "sha": "5c7146d9219e5b2731e396961103a3cf6dcea251"
+      "sha": "a52df900779e4a0eb08403e3fc975b67a7a85fbc"
     },
     {
       "path": "imports/tots-agenda-import.json",
@@ -1705,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "93b89ef8f1a197bf54d575adffe509cffc1a13f4"
+      "sha": "29aed06efb54e5d7581767337731b25640322217"
     },
     {
       "path": "inici/index.html",
@@ -1745,7 +1745,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "76c12247852ee581524f025c694de7b97c9acd2f"
+      "sha": "34c75052ce5c95984a58b948afa32edd58886c60"
     },
     {
       "path": "jugadors.js",
@@ -1785,7 +1785,7 @@
     {
       "path": "notificacions.html",
       "mode": "100644",
-      "sha": "170b43437862ff08693aea10195c30872448a179"
+      "sha": "8f4829578ed758bc8c17a114a06cab1bc5c3f702"
     },
     {
       "path": "notificacions/index.html",
@@ -1830,7 +1830,7 @@
     {
       "path": "que-es-zonaok.html",
       "mode": "100644",
-      "sha": "f09e1c452d9a3a3e5484c1b76022e87d57532823"
+      "sha": "a2d988a8c1a1ab1e8e4cdb447a16b71a081e1b96"
     },
     {
       "path": "que-es-zonaok/index.html",
@@ -2785,7 +2785,7 @@
     {
       "path": "tests/test_migration_notice.py",
       "mode": "100644",
-      "sha": "ccf7531edc850314423c6f516b33b60f0f3ed7bc"
+      "sha": "dabdf9a3e080243825d3d049d6358718e21dc39d"
     },
     {
       "path": "tests/test_navigation_browser.py",
@@ -3095,7 +3095,7 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "e80842e9e56a3e9d64711f3ff242329d5ab6a8c9"
+      "sha": "b5e39bc5d9c5173218a5fbde16a8db3182216f31"
     },
     {
       "path": "torneigs.js",
@@ -3760,7 +3760,7 @@
     {
       "path": "zonaok-promocions.js",
       "mode": "100644",
-      "sha": "846089a306955ee989a7737c31b6745167996b91"
+      "sha": "9838cc84a479cc8eeb463ae9e27d2c60dee21b4e"
     },
     {
       "path": "zonaok-pronostic.css",
