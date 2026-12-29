@@ -43,3 +43,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 29/12/2026: calendari compartible a iPhone, format ICS corregit, origen `8a385d2f7a67264b6e9e14cb039c21026ddac8c8`.
 
 - 29/12/2026: dates i hores del campus ajustades al visor de dues targetes, origen `788c7536beb6a6beff9db4a8cece0487df6f524f`.
+
+- 29/12/2026: accés de codis al menú verificat pel servidor, origen `ab7f999c7999079293065a2db33cded91eb3b689`.
