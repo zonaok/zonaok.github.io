@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "458b9f4cff3057eb88d2e7a90e2e957fd6526a90",
+  "commit": "a4b3660f2f5254be1a2d5eee362acae67f02771f",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -923,19 +923,24 @@
       "sha": "9db9558ee454767fe6336ecc336865f9850945a8"
     },
     {
+      "path": "activate-training-editor.css",
+      "mode": "100644",
+      "sha": "3624a521cca62a787dfa9d20971d35c6bb761ce4"
+    },
+    {
       "path": "activate-training-editor.html",
       "mode": "100644",
-      "sha": "713769cae1726991d72d595cfb09f9e3b1d7e980"
+      "sha": "0a70a9ff29a2cd9c326b4a804764fe46a310ecae"
     },
     {
       "path": "activate-training-editor.js",
       "mode": "100644",
-      "sha": "960f208d9dd42ea07d92f1cbf740a4ba9957abcc"
+      "sha": "0e452c1572901aaa9ccfc403d2878c3b9616e490"
     },
     {
       "path": "ajuda.html",
       "mode": "100644",
-      "sha": "1457b52677ecf622529767bb75cfe6ad802b62b2"
+      "sha": "64bd8693af8386aedf2a3fb16194ccf083d2724e"
     },
     {
       "path": "ajuda/index.html",
@@ -970,7 +975,7 @@
     {
       "path": "circulars-arc.html",
       "mode": "100644",
-      "sha": "64bb0df272540a777f5408d27406488d668638c9"
+      "sha": "606674a8caf63a537f63e34631cf0044a4962732"
     },
     {
       "path": "circulars-arc/index.html",
@@ -980,7 +985,7 @@
     {
       "path": "circulars-fecapa.html",
       "mode": "100644",
-      "sha": "f8b5fa2627a902ae3dc822d87692311aaaef9ed1"
+      "sha": "1ebd186a43a5772fe150d4dd1445aa9fa084a3bc"
     },
     {
       "path": "circulars-fecapa/index.html",
@@ -990,7 +995,7 @@
     {
       "path": "circulars-rfep.html",
       "mode": "100644",
-      "sha": "f659ce750ab89f7c4d03370aafd106196af43a02"
+      "sha": "7cb09ded1df8bf25ed3006e5b37e651221f89d04"
     },
     {
       "path": "circulars-rfep/index.html",
@@ -1000,7 +1005,7 @@
     {
       "path": "circulars.html",
       "mode": "100644",
-      "sha": "5df48a02cbbce32448e83b65a0417e7a50e7d25c"
+      "sha": "3cb145bff8ff7b3c7d0cf76d5e5106ec5e7fd8d5"
     },
     {
       "path": "circulars/index.html",
@@ -1036,6 +1041,11 @@
       "path": "cloudflare/zonaok-trainings/PROFILE_SYNC.md",
       "mode": "100644",
       "sha": "6a2847dfef97de66a9862296de56db2835a11b91"
+    },
+    {
+      "path": "cloudflare/zonaok-trainings/admin-device.test.mjs",
+      "mode": "100644",
+      "sha": "8fef589709cf27c3da8a16c5dca199d3acf8083f"
     },
     {
       "path": "cloudflare/zonaok-trainings/canonical.test.mjs",
@@ -1080,7 +1090,7 @@
     {
       "path": "cloudflare/zonaok-trainings/worker.mjs",
       "mode": "100644",
-      "sha": "1c153c5ba52e2b31776cf1fe480eb6aafaaea630"
+      "sha": "130f15b20d15fc11eddec68b545b8001dd97c5e9"
     },
     {
       "path": "cloudflare/zonaok-trainings/worker.test.mjs",
@@ -1090,7 +1100,7 @@
     {
       "path": "clubs.html",
       "mode": "100644",
-      "sha": "981e439d4cbc4d6067df7d1a8c24505a2512e41b"
+      "sha": "4798199f0bfb73a7e17a8c0657161af2bb68b5f0"
     },
     {
       "path": "clubs/index.html",
@@ -1250,7 +1260,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "280c76bed933b7082a1a63b5652003db55dfbe3d"
+      "sha": "42352b243ba1db9592a067ef19e71800171a75ce"
     },
     {
       "path": "favorits.js",
@@ -1695,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "8a640ba8c9501715f9aa1d81cd1a221cbc46220f"
+      "sha": "f6b353292a009a4f91c030432e11fefd16be2aa9"
     },
     {
       "path": "inici/index.html",
@@ -1735,7 +1745,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "3bef4f6bd0170e5a3a228d191d38439b65c16c57"
+      "sha": "6d09e816af2f9a95274e1753440840cf00ada0e0"
     },
     {
       "path": "jugadors.js",
@@ -1775,7 +1785,7 @@
     {
       "path": "notificacions.html",
       "mode": "100644",
-      "sha": "d3ce39dd0ee2eb119c46ad5b080be0127f8a7ec8"
+      "sha": "bfe530291c2041941b4345cdb28056c5c1bdaaeb"
     },
     {
       "path": "notificacions/index.html",
@@ -1820,7 +1830,7 @@
     {
       "path": "que-es-zonaok.html",
       "mode": "100644",
-      "sha": "e2c8a082bbf3d364ed76be862d57a0ce7bed0a9a"
+      "sha": "5f43054b7cce03f3ed13b37d99596a72f62fa88f"
     },
     {
       "path": "que-es-zonaok/index.html",
@@ -3030,7 +3040,7 @@
     {
       "path": "tests/test_zonaok_entrada_menu.cjs",
       "mode": "100644",
-      "sha": "75fe46340f7c34c30f2d3ae322d0e9e2883e56b7"
+      "sha": "eb9ac659048fd0f3ca353597a4d220926928fb5a"
     },
     {
       "path": "torneig-clubs.json",
@@ -3075,7 +3085,7 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "b43bd45fbef4df7d23a386dad6e32f52109e24fb"
+      "sha": "af50b77491caac0ea9d0d7795cb5244907958656"
     },
     {
       "path": "torneigs.js",
@@ -3435,7 +3445,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "159aee883fcf7c48b0c4ff8dc6361fcdcb1e6589"
+      "sha": "f356d6299d7075e89b1dd8400dec6676b5785573"
     },
     {
       "path": "zonaok-analytics-consent.js",
@@ -3555,7 +3565,7 @@
     {
       "path": "zonaok-contact.js",
       "mode": "100644",
-      "sha": "e2181687c26ba94d3c3a9c04be1510785d2b10f1"
+      "sha": "e615d0c6c2d558abf8e34e48ed3ad02be8044363"
     },
     {
       "path": "zonaok-data.json",
