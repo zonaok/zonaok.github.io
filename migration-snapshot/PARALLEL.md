@@ -51,3 +51,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 29/12/2026: avís de migració tancable al domini antic, en navegador i PWA; el domini nou no el mostra. Origen `b3efb6fa12df79f715f0138fc45b798edf78e11d`.
 
 - 29/12/2026: l’avís de migració reapareix fins que es marca explícitament la casella «No tornar a mostrar aquest avís». Origen `814cfdbe7bcf49dda491cecead6ea457e28fc083`.
+
+- 29/12/2026: més contrast visual de la casella de confirmació. Origen `f04431d4a3818ec78612ec7faa4107ab0a7fd7db`.
