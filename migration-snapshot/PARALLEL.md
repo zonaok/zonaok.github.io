@@ -47,3 +47,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 29/12/2026: accés de codis al menú verificat pel servidor, origen `ab7f999c7999079293065a2db33cded91eb3b689`.
 
 - 29/12/2026: Mes complet al resum de campus i a la setmana d’Inici; sincronització des del commit d’origen `502dd4a383d92c65d22782451d0d2bee5c1ff871`.
+
+- 29/12/2026: avís de migració tancable al domini antic, en navegador i PWA; el domini nou no el mostra. Origen `b3efb6fa12df79f715f0138fc45b798edf78e11d`.
