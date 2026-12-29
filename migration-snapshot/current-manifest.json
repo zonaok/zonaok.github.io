@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "ab7f999c7999079293065a2db33cded91eb3b689",
+  "commit": "502dd4a383d92c65d22782451d0d2bee5c1ff871",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1705,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "e13b58a25707deae5e99bcaa3af231e919b08507"
+      "sha": "e8e3a02b947a3e50015b6976edae10f8d63d6b05"
     },
     {
       "path": "inici/index.html",
@@ -2510,7 +2510,7 @@
     {
       "path": "tests/test_agenda_groups.cjs",
       "mode": "100644",
-      "sha": "562cd65fb7d374592f18941dbd1c71ccb6404030"
+      "sha": "94258f949d39e80d36c39b74071bf10c68d83c57"
     },
     {
       "path": "tests/test_agenda_page_reuse.py",
@@ -3450,7 +3450,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "9dcd1c23bd8d1a1784b9ae686046f864e74ee896"
+      "sha": "4b0e2363bf6cfcb3f69bd33405d315ea9024d3c1"
     },
     {
       "path": "zonaok-analytics-consent.js",
