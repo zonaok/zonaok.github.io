@@ -31,3 +31,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 28/12/2026: sincronització de favorits de torneigs validada a dos dispositius de prova (origen 3d01289a6a0042c162acaa996280aa5ca41646b1); actualització del mirall sense segon importador.
 
 - 28/12/2026: vinculació de dispositius amb lectura condicional i reintent temporal segur (origen afb373e86b1a07812c5e27f5d8998d826a484576).
+
+29/12/2026 · Campus multisessió i agrupació setmanal de torneigs: sincronitza el canvi verificat a l’origen `2528118b54eb32aebd4d92e2190d11085e796158`. Es manté un únic motor d’importació.
