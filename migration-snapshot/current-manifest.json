@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "773ebc93cb29575860dbfa54cc437f86157bfb49",
+  "commit": "2528118b54eb32aebd4d92e2190d11085e796158",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -935,7 +935,7 @@
     {
       "path": "ajuda.html",
       "mode": "100644",
-      "sha": "0eb59ae07514f7e6046a6b43ee2631c44b90d96f"
+      "sha": "1457b52677ecf622529767bb75cfe6ad802b62b2"
     },
     {
       "path": "ajuda/index.html",
@@ -970,7 +970,7 @@
     {
       "path": "circulars-arc.html",
       "mode": "100644",
-      "sha": "6987ca3ce4b3aa7d407879ffa0603f4c436044b8"
+      "sha": "64bb0df272540a777f5408d27406488d668638c9"
     },
     {
       "path": "circulars-arc/index.html",
@@ -980,7 +980,7 @@
     {
       "path": "circulars-fecapa.html",
       "mode": "100644",
-      "sha": "99935200b76e34e62c6d9dc2462bee1e6448f4c9"
+      "sha": "f8b5fa2627a902ae3dc822d87692311aaaef9ed1"
     },
     {
       "path": "circulars-fecapa/index.html",
@@ -990,7 +990,7 @@
     {
       "path": "circulars-rfep.html",
       "mode": "100644",
-      "sha": "c54ab256401384177ee5c45c244f4efc4ca7a36b"
+      "sha": "f659ce750ab89f7c4d03370aafd106196af43a02"
     },
     {
       "path": "circulars-rfep/index.html",
@@ -1000,7 +1000,7 @@
     {
       "path": "circulars.html",
       "mode": "100644",
-      "sha": "6ab9b17df8ac4ccd729533f3b46f6b7b563288bc"
+      "sha": "5df48a02cbbce32448e83b65a0417e7a50e7d25c"
     },
     {
       "path": "circulars/index.html",
@@ -1060,7 +1060,7 @@
     {
       "path": "cloudflare/zonaok-trainings/public-photo.test.mjs",
       "mode": "100644",
-      "sha": "6f37077ed07b187a30c19fa03f519f3748b8bc98"
+      "sha": "1f73eceef00431cbccb139951929c639dbbffd1e"
     },
     {
       "path": "cloudflare/zonaok-trainings/schema.sql",
@@ -1080,17 +1080,17 @@
     {
       "path": "cloudflare/zonaok-trainings/worker.mjs",
       "mode": "100644",
-      "sha": "7a7fbf6b0443bcca6ac1a6dcdd798443ec3c4d7f"
+      "sha": "1c153c5ba52e2b31776cf1fe480eb6aafaaea630"
     },
     {
       "path": "cloudflare/zonaok-trainings/worker.test.mjs",
       "mode": "100644",
-      "sha": "89327d8b97d332bbbb8ee9636e68aeed67f53704"
+      "sha": "14cbd3e3457961dd92389c1ba2054b2c1236db91"
     },
     {
       "path": "clubs.html",
       "mode": "100644",
-      "sha": "131a39d471f3037f2af1aa0b6c137c1cf4075f93"
+      "sha": "981e439d4cbc4d6067df7d1a8c24505a2512e41b"
     },
     {
       "path": "clubs/index.html",
@@ -1250,7 +1250,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "5c1666d42e59c98fb27af13fa585852bf6826f62"
+      "sha": "1a6b5083b9ae0d385d40b8827e68705838ac3e54"
     },
     {
       "path": "favorits.js",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "27ff8352dd8083695b172ef9497a9397a46facb5"
+      "sha": "9dd22e53084438ea0ce4066b8d84feb3a1dc33ef"
     },
     {
       "path": "inici/index.html",
@@ -1735,7 +1735,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "39bd7643e3850c0358739b29dc5e605255d93a4d"
+      "sha": "390e74a68410a9ca6b1faa87f86f5fe2265d8611"
     },
     {
       "path": "jugadors.js",
@@ -1775,7 +1775,7 @@
     {
       "path": "notificacions.html",
       "mode": "100644",
-      "sha": "3fb8f85fbfdb36a4d30f042472868db934c19c48"
+      "sha": "d3ce39dd0ee2eb119c46ad5b080be0127f8a7ec8"
     },
     {
       "path": "notificacions/index.html",
@@ -1820,7 +1820,7 @@
     {
       "path": "que-es-zonaok.html",
       "mode": "100644",
-      "sha": "5ee0aae5d284b2565acc60a0ee5809130cceef42"
+      "sha": "e2c8a082bbf3d364ed76be862d57a0ce7bed0a9a"
     },
     {
       "path": "que-es-zonaok/index.html",
@@ -2498,6 +2498,11 @@
       "sha": "ed8d5459a571ab83198c09150bedff7ddf9d87cd"
     },
     {
+      "path": "tests/test_agenda_groups.cjs",
+      "mode": "100644",
+      "sha": "562cd65fb7d374592f18941dbd1c71ccb6404030"
+    },
+    {
       "path": "tests/test_agenda_page_reuse.py",
       "mode": "100644",
       "sha": "35cb3ec8030d6d65152d13b2ec3a0e1e8099829e"
@@ -2615,7 +2620,7 @@
     {
       "path": "tests/test_entrenaments.cjs",
       "mode": "100644",
-      "sha": "7f00faee2d3d13389fbff598d7a835f201fa28cd"
+      "sha": "e39379cc79d47bda55f5f296624153dfe32a3b4f"
     },
     {
       "path": "tests/test_entrenaments_public_candidat.cjs",
@@ -2830,7 +2835,7 @@
     {
       "path": "tests/test_profile_origin.mjs",
       "mode": "100644",
-      "sha": "32e0f46a992c506b352f8d3ef699c89a5349ee4e"
+      "sha": "0a59afc1f663aa984aa275326bd8de58d17c3b92"
     },
     {
       "path": "tests/test_profile_sync.mjs",
@@ -3070,7 +3075,7 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "93288f601f363bab150646da57bf6879c36eb4cc"
+      "sha": "e4a0615d10778601e098431ee320b52c67cedb06"
     },
     {
       "path": "torneigs.js",
@@ -3383,6 +3388,11 @@
       "sha": "675a75e692a930847ae82b40bd4f6f3d22d1ab0b"
     },
     {
+      "path": "zonaok-agenda-groups.css",
+      "mode": "100644",
+      "sha": "96767e3f1e6b309b1c8bba60875d06c810e563a5"
+    },
+    {
       "path": "zonaok-ajuda-filtres.png",
       "mode": "100644",
       "sha": "44cd3d52e7b7836c9724f5ee38f300ee6a1edc62"
@@ -3425,7 +3435,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "478fb93dd1f64711b851b9f7c82ab5117fe495aa"
+      "sha": "9ecb22edb247240756dd9e550afd4bee3ab0f93a"
     },
     {
       "path": "zonaok-analytics-consent.js",
@@ -3650,7 +3660,7 @@
     {
       "path": "zonaok-nav-shared.js",
       "mode": "100644",
-      "sha": "d52257d031bf61513b639f997121b187e4578a9e"
+      "sha": "6751e78390f33f7d92149756d6de71d5ea3ef450"
     },
     {
       "path": "zonaok-page-filters.js",
@@ -3685,7 +3695,7 @@
     {
       "path": "zonaok-planning.js",
       "mode": "100644",
-      "sha": "eb7b675927d733e00ac2d6e09713202ca9817417"
+      "sha": "559cc8ab0ec136df2c952947c2b15b961f0c47ce"
     },
     {
       "path": "zonaok-player-totals.js",
