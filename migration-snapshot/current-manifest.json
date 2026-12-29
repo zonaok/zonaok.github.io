@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "2528118b54eb32aebd4d92e2190d11085e796158",
+  "commit": "0adbd138781688d7497d0f31a9360e507c3a5d1c",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1250,12 +1250,12 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "1a6b5083b9ae0d385d40b8827e68705838ac3e54"
+      "sha": "56fe83042d43fdddf189eccf4f3724dacb0a70c0"
     },
     {
       "path": "favorits.js",
       "mode": "100644",
-      "sha": "3b5ea3942e02845e7f323d1771154ac511e48a7b"
+      "sha": "208853432b5a5c546973a043f11ed581deef95ce"
     },
     {
       "path": "favorits/index.html",
@@ -1695,7 +1695,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "9dd22e53084438ea0ce4066b8d84feb3a1dc33ef"
+      "sha": "8740a79de7d8b90ab849bc9c09cc7b4d9be70f52"
     },
     {
       "path": "inici/index.html",
@@ -1735,7 +1735,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "390e74a68410a9ca6b1faa87f86f5fe2265d8611"
+      "sha": "66321adbe9acf5b0b056945e91d28ae6e304aa6c"
     },
     {
       "path": "jugadors.js",
@@ -2620,7 +2620,7 @@
     {
       "path": "tests/test_entrenaments.cjs",
       "mode": "100644",
-      "sha": "e39379cc79d47bda55f5f296624153dfe32a3b4f"
+      "sha": "474a59a1ee5feb5b0ac0a5aa969775ba0985083d"
     },
     {
       "path": "tests/test_entrenaments_public_candidat.cjs",
@@ -3075,7 +3075,7 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "e4a0615d10778601e098431ee320b52c67cedb06"
+      "sha": "be81a09ff5ff207658cb3b9ff1e891d090cd169a"
     },
     {
       "path": "torneigs.js",
@@ -3435,7 +3435,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "9ecb22edb247240756dd9e550afd4bee3ab0f93a"
+      "sha": "1528c8d7130baa9830e437cd24c36fbf323c48ad"
     },
     {
       "path": "zonaok-analytics-consent.js",
