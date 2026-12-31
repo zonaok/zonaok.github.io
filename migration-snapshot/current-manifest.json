@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "4ddf91531319a34333c30c11b302101f2a5487ad",
+  "commit": "6e32268188c2d14017a82dca1ed371db4e3ab701",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1745,12 +1745,12 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "bcc7408a422f44d5117b97a49de0b8de009f534c"
+      "sha": "08fd995b1316d1724858bad235ef2c645abcdc44"
     },
     {
       "path": "jugadors.js",
       "mode": "100644",
-      "sha": "ad3f3dab0f74a306d81c1b00fb5a7b4325967ab1"
+      "sha": "7f2a61e2f752b6dd7af68f9642d6b3ac112f3684"
     },
     {
       "path": "jugadors/index.html",
@@ -2821,6 +2821,11 @@
       "path": "tests/test_player_loading.cjs",
       "mode": "100644",
       "sha": "750c4dc39349698786af3aa3279122b39a4f8e92"
+    },
+    {
+      "path": "tests/test_player_standings_groups.cjs",
+      "mode": "100644",
+      "sha": "0a79b4b50fd363eb1ba80f73f6765955df1985a7"
     },
     {
       "path": "tests/test_player_team_filter.cjs",
