@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "a9920996f94e6960615d966d7682f0a36d1efb16",
+  "commit": "4ddf91531319a34333c30c11b302101f2a5487ad",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1135,7 +1135,7 @@
     {
       "path": "docs/zonaok-alerts.md",
       "mode": "100644",
-      "sha": "59d0f6a8c22bfa0511544f01727b5eeabf4a5fc5"
+      "sha": "5a5edb768e763211b6b8e189dc2ca178fffbc362"
     },
     {
       "path": "docs/zonaok-contact-replies.md",
@@ -1705,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "493f24085e9c5ad9d809c33db37e9f4ed4c59ca8"
+      "sha": "518d3a760efbe77dd31c26ada8361ed1f595b225"
     },
     {
       "path": "inici/index.html",
@@ -2535,7 +2535,12 @@
     {
       "path": "tests/test_alerts.mjs",
       "mode": "100644",
-      "sha": "f77758fe5e4aa184a034702ce446d6686b56e1f5"
+      "sha": "17e65d80b5f4ac6d2d29754d87cd42c586c51d96"
+    },
+    {
+      "path": "tests/test_alerts_jornada.mjs",
+      "mode": "100644",
+      "sha": "97068bf82dc973fe52c5e6cb295b52b20038c872"
     },
     {
       "path": "tests/test_alerts_lookup.mjs",
@@ -3440,7 +3445,7 @@
     {
       "path": "zonaok-alerts.js",
       "mode": "100644",
-      "sha": "bff09ad899e91afe4ec90363b29c71cb48198cc4"
+      "sha": "197d57a2f3c6e4ce332d1b11ee3eeb040ee63554"
     },
     {
       "path": "zonaok-amistosos-publics.json",
@@ -3755,7 +3760,7 @@
     {
       "path": "zonaok-profile.js",
       "mode": "100644",
-      "sha": "79baee031b28b581611e16aa16fea0d25c071fc3"
+      "sha": "07aa935204d9b8a27f8a8029a2e2a653df89e5dc"
     },
     {
       "path": "zonaok-promocions.js",
