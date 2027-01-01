@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "59866c00885a948552363d32bcd3779d7e847590",
+  "commit": "c8d037a1062c3f32d0028c576c6b0b054bce812d",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1260,7 +1260,7 @@
     {
       "path": "favorits.html",
       "mode": "100644",
-      "sha": "add1c76cb9079ce5fa08610af61aea35846612d8"
+      "sha": "7986817dbb5c582c3a6e54324aee4fcd1098e52a"
     },
     {
       "path": "favorits.js",
@@ -1705,7 +1705,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "518d3a760efbe77dd31c26ada8361ed1f595b225"
+      "sha": "cff6bdef3278a323edca3c84c69af54f4caf3413"
     },
     {
       "path": "inici/index.html",
@@ -1745,7 +1745,7 @@
     {
       "path": "jugadors.html",
       "mode": "100644",
-      "sha": "08fd995b1316d1724858bad235ef2c645abcdc44"
+      "sha": "85c2a56f7776a4c0017de8ed4605262b7e2b7d12"
     },
     {
       "path": "jugadors.js",
@@ -2595,7 +2595,7 @@
     {
       "path": "tests/test_calendar_export.cjs",
       "mode": "100644",
-      "sha": "c63ec5578d30c04516ab00b70f1de96c6f0db5bb"
+      "sha": "c0d1e10b2eeaf13d894e23db937f27c5876bd817"
     },
     {
       "path": "tests/test_calendari_real_v6.py",
@@ -3105,7 +3105,7 @@
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "ef050cca7fd8e88ce296f94daaa34e3161e22dd6"
+      "sha": "2ad569372af587c7532208b898ed0ec69227dee8"
     },
     {
       "path": "torneigs.js",
@@ -3465,7 +3465,7 @@
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "4b0e2363bf6cfcb3f69bd33405d315ea9024d3c1"
+      "sha": "965c1930a9db2ecfb2bd9fa978112c8fd7a05f79"
     },
     {
       "path": "zonaok-analytics-consent.js",
@@ -3505,7 +3505,7 @@
     {
       "path": "zonaok-calendar-export.js",
       "mode": "100644",
-      "sha": "f0f190c2615dd3ea1bd13d08a2082a02b27041b3"
+      "sha": "3862979c9e968e3bb9df4a2dacfc094773b05dde"
     },
     {
       "path": "zonaok-capcalera.css",
