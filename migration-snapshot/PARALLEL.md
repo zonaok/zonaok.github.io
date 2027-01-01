@@ -55,3 +55,5 @@ Origen únic: `carlesjfontanillas-beep/ZonaOK` main. Cada cinc minuts es comprov
 - 29/12/2026: més contrast visual de la casella de confirmació. Origen `f04431d4a3818ec78612ec7faa4107ab0a7fd7db`.
 
 - 31/12/2026: sincronitza el grup de classificació de la fitxa de jugador mitjançant l’identificador oficial de l’equip. Origen `6e32268188c2d14017a82dca1ed371db4e3ab701`; no s’activa cap importació federativa.
+
+- 01/01/2027: unifica l’exportació local de calendari dels partits de torneig i lliga des de l’origen `c8d037a1062c3f32d0028c576c6b0b054bce812d`.
