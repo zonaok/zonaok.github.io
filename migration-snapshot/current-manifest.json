@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "50dd97a16b3a69ef9d2bb76c4bcefed43221155a",
+  "commit": "59715ebb339dc1fa9f1b83af87c7236d09c11289",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -3080,7 +3080,7 @@
     {
       "path": "torneig-horta-2027-resultats.json",
       "mode": "100644",
-      "sha": "ae4605eef9c86f973e0cb69f0a7d49f51ca77245"
+      "sha": "89379c98988e32047fd1761112ae6d61e0b810bb"
     },
     {
       "path": "torneig-horta-2027.json",
@@ -3455,7 +3455,7 @@
     {
       "path": "zonaok-amistosos-publics.json",
       "mode": "100644",
-      "sha": "0208c96a833c85ca359daa7da30fd90fd336040f"
+      "sha": "b132e32f5e9f41bb9bd0e5ced94d303a898f4a9b"
     },
     {
       "path": "zonaok-amistosos.css",
