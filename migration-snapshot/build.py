@@ -25,6 +25,24 @@ for f in full.iterdir():
 routes=["inici","menu","favorits","clubs","jugadors","notificacions","circulars","circulars-fecapa","circulars-rfep","circulars-arc","que-es-zonaok","guia-rapida","privacitat","equips","lligues","classificacions","partits","torneigs","entreno","amistos","alertes","itinerari","preferencies","ajuda","contacte"]
 for folder in routes+["esp","ws","vendor","jugadors-blocs"]:
     shutil.copytree(full/folder,out/folder)
+# Publish only unsigned public Horta actas referenced by the verified tournament feed.
+horta_feed=full/"torneig-horta-2027-detalls.json"
+if horta_feed.is_file():
+    packet=json.loads(horta_feed.read_text())
+    assert packet.get("schema")=="zonaok-horta-details-v1"
+    for row in packet.get("rows",[]):
+        rel=row.get("actaPath")
+        if not rel: continue
+        assert row.get("actaRead") is True
+        assert re.fullmatch(r"actes-horta-2027/[a-z0-9-]+\.pdf",rel)
+        assert rel=="actes-horta-2027/"+row["id"]+".pdf"
+        pdf=full/rel
+        assert pdf.is_file() and not pdf.is_symlink() and pdf.stat().st_size<=5_000_000
+        with pdf.open("rb") as source:
+            assert source.read(5)==b"%PDF-"
+        dest=out/rel
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copy2(pdf,dest)
 (out/"imports").mkdir()
 for p in ["jugadors-master.json.gz","jugadors-anys.json","jugadors-maintenance-state.json","hc-import-live-state.json"]:
     shutil.copy2(full/"imports"/p,out/"imports"/p)
