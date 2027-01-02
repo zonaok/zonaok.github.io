@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "fbcdd7c064d8d5f57dc5eda8fdee56d611337a8e",
+  "commit": "cc14d618bcafad2b06d6577ea363f4df34466386",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -3160,7 +3160,7 @@
     {
       "path": "torneig-horta-2027-detalls.json",
       "mode": "100644",
-      "sha": "1dfde349642706440c8ab072c8e51426093ec296"
+      "sha": "ce59cd8cca5a1b521d82e38cac965855607988e5"
     },
     {
       "path": "torneig-horta-2027-resultats.json",
