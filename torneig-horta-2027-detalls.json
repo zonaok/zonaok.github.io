@@ -1,6 +1,6 @@
 {
   "schema": "zonaok-horta-details-v1",
-  "checkedAt": "2027-01-02T18:48:48.535Z",
+  "checkedAt": "2027-01-02T19:12:18.480Z",
   "rows": [
     {
       "id": "amistos-horta-20270102-0900-toda",
@@ -5721,9 +5721,7 @@
         "away": "VIC"
       },
       "actaPath": "actes-horta-2027/i-56.pdf"
-    }
-  ],
-  "live": [
+    },
     {
       "id": "i-final",
       "phase": "Final",
@@ -5732,13 +5730,16 @@
       "venue": "Pista Eduard Toda (terratzo)",
       "home": "CLUB HOQUEI VILA-SECA",
       "away": "IGUALADA HC",
-      "category": "Infantil",
       "homeScore": 2,
-      "awayScore": 2,
-      "status": "live",
-      "phaseLabel": "2a part · 01:09",
-      "checkedAt": "2027-01-02T18:48:48.535Z",
+      "awayScore": 3,
+      "category": "Infantil",
       "sourceUrl": "https://torneig-nadal-ueh.vercel.app/ca/partit/3f327f8a-6a56-4c8c-94ff-920800f8077e",
+      "actaCode": "F",
+      "actaAvailable": true,
+      "actaRead": true,
+      "videoUrl": "https://www.esportplus.tv/stream/166431",
+      "videoCheckedAt": "2027-01-02T19:12:18.480Z",
+      "checkedAt": "2027-01-02T19:12:18.480Z",
       "lineups": {
         "home": [
           {
@@ -5819,55 +5820,61 @@
             "number": 67,
             "name": "Nil P.",
             "role": "",
-            "goals": 2
+            "goals": 3
           }
         ]
       },
       "staff": {
         "home": [
           {
-            "name": "Andreu V."
+            "name": "Andreu V.",
+            "role": "delegat"
           },
           {
-            "name": "Marc V."
+            "name": "Marc V.",
+            "role": "auxiliar"
           },
           {
-            "name": "Alejandro D."
+            "name": "Alejandro D.",
+            "role": "entrenador"
           }
         ],
         "away": [
           {
-            "name": "Susana C."
+            "name": "Susana C.",
+            "role": "delegat"
           },
           {
-            "name": "Jaume G."
+            "name": "Jaume G.",
+            "role": "entrenador"
           },
           {
-            "name": "Bruno P."
+            "name": "Bruno P.",
+            "role": "auxiliar"
           }
         ]
       },
       "events": [
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "17:24",
           "team": "home",
           "type": "Falta d'equip"
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "17:06",
           "team": "home",
           "type": "Falta d'equip"
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "16:58",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "10:23",
           "team": "home",
           "type": "Gol",
@@ -5875,7 +5882,7 @@
           "name": "Blai R."
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "06:54",
           "team": "away",
           "type": "Gol",
@@ -5883,7 +5890,7 @@
           "name": "Nil P."
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "03:29",
           "team": "away",
           "type": "Gol",
@@ -5891,25 +5898,25 @@
           "name": "Nil P."
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "03:14",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "03:14",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "01:13",
           "team": "home",
           "type": "Falta d'equip"
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "00:58",
           "team": "home",
           "type": "Gol",
@@ -5917,52 +5924,78 @@
           "name": "Nil S."
         },
         {
-          "part": "2A PART",
+          "part": "1a",
+          "clock": "00:37",
+          "team": null,
+          "type": "Fi de part"
+        },
+        {
+          "part": "2a",
           "clock": "08:40",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "08:39",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "08:33",
           "team": "home",
           "type": "Falta d'equip"
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "08:30",
           "team": "home",
           "type": "Falta d'equip"
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "08:14",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "07:44",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "01:44",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "01:41",
           "team": "away",
           "type": "Falta d'equip"
+        },
+        {
+          "part": "2a",
+          "clock": "00:59",
+          "team": "home",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "2a",
+          "clock": "00:02",
+          "team": "away",
+          "type": "Gol",
+          "number": 67,
+          "name": "Nil P."
+        },
+        {
+          "part": "2a",
+          "clock": "00:00",
+          "team": null,
+          "type": "Fi de part"
         }
       ],
       "stats": [
@@ -5973,7 +6006,7 @@
         },
         {
           "label": "Faltes d'equip 2a part",
-          "home": "2",
+          "home": "3",
           "away": "6"
         },
         {
@@ -5997,8 +6030,46 @@
           "away": "0/0"
         }
       ],
-      "videoUrl": "https://www.esportplus.tv/stream/166431",
-      "videoCheckedAt": "2027-01-02T18:20:05.190Z"
+      "scorers": [
+        {
+          "number": 67,
+          "name": "Nil P.",
+          "team": "away",
+          "goals": 3
+        },
+        {
+          "number": 7,
+          "name": "Blai R.",
+          "team": "home",
+          "goals": 1
+        },
+        {
+          "number": 17,
+          "name": "Nil S.",
+          "team": "home",
+          "goals": 1
+        }
+      ],
+      "periods": [
+        {
+          "label": "1a part",
+          "home": 2,
+          "away": 2
+        },
+        {
+          "label": "2a part",
+          "home": 0,
+          "away": 1
+        }
+      ],
+      "observations": "Cap",
+      "referees": null,
+      "sourceTeams": {
+        "home": "VILA-SECA",
+        "away": "IGUALADA"
+      },
+      "actaPath": "actes-horta-2027/i-final.pdf"
     }
-  ]
+  ],
+  "live": []
 }

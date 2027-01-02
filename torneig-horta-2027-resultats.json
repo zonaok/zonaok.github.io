@@ -135,6 +135,13 @@
       "away": "PATÍ VIC",
       "homeScore": 4,
       "awayScore": 3
+    },
+    {
+      "id": "i-final",
+      "home": "CLUB HOQUEI VILA-SECA",
+      "away": "IGUALADA HC",
+      "homeScore": 2,
+      "awayScore": 3
     }
   ]
 }

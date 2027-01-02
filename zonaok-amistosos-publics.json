@@ -587,8 +587,8 @@
       "venue": "CEM Horta · Pista Eduard Toda (terratzo)",
       "date": "2027-01-02",
       "time": "19:00",
-      "homeScore": null,
-      "awayScore": null
+      "homeScore": 2,
+      "awayScore": 3
     }
   ],
   "revisions": {}
