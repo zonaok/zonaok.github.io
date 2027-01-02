@@ -1,6 +1,6 @@
 {
   "schema": "zonaok-horta-details-v1",
-  "checkedAt": "2027-01-02T18:20:05.190Z",
+  "checkedAt": "2027-01-02T18:48:48.535Z",
   "rows": [
     {
       "id": "amistos-horta-20270102-0900-toda",
@@ -5736,8 +5736,8 @@
       "homeScore": 2,
       "awayScore": 2,
       "status": "live",
-      "phaseLabel": "Descans",
-      "checkedAt": "2027-01-02T18:20:05.190Z",
+      "phaseLabel": "2a part · 01:09",
+      "checkedAt": "2027-01-02T18:48:48.535Z",
       "sourceUrl": "https://torneig-nadal-ueh.vercel.app/ca/partit/3f327f8a-6a56-4c8c-94ff-920800f8077e",
       "lineups": {
         "home": [
@@ -5915,6 +5915,54 @@
           "type": "Gol",
           "number": 17,
           "name": "Nil S."
+        },
+        {
+          "part": "2A PART",
+          "clock": "08:40",
+          "team": "away",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "2A PART",
+          "clock": "08:39",
+          "team": "away",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "2A PART",
+          "clock": "08:33",
+          "team": "home",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "2A PART",
+          "clock": "08:30",
+          "team": "home",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "2A PART",
+          "clock": "08:14",
+          "team": "away",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "2A PART",
+          "clock": "07:44",
+          "team": "away",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "2A PART",
+          "clock": "01:44",
+          "team": "away",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "2A PART",
+          "clock": "01:41",
+          "team": "away",
+          "type": "Falta d'equip"
         }
       ],
       "stats": [
@@ -5925,8 +5973,8 @@
         },
         {
           "label": "Faltes d'equip 2a part",
-          "home": "0",
-          "away": "0"
+          "home": "2",
+          "away": "6"
         },
         {
           "label": "Targetes blaves",
