@@ -1,6 +1,6 @@
 {
   "schema": "zonaok-horta-details-v1",
-  "checkedAt": "2027-01-02T17:41:19.008Z",
+  "checkedAt": "2027-01-02T18:20:05.190Z",
   "rows": [
     {
       "id": "amistos-horta-20270102-0900-toda",
@@ -5723,5 +5723,234 @@
       "actaPath": "actes-horta-2027/i-56.pdf"
     }
   ],
-  "live": []
+  "live": [
+    {
+      "id": "i-final",
+      "phase": "Final",
+      "date": "2027-01-02",
+      "time": "19:00",
+      "venue": "Pista Eduard Toda (terratzo)",
+      "home": "CLUB HOQUEI VILA-SECA",
+      "away": "IGUALADA HC",
+      "category": "Infantil",
+      "homeScore": 2,
+      "awayScore": 2,
+      "status": "live",
+      "phaseLabel": "Descans",
+      "checkedAt": "2027-01-02T18:20:05.190Z",
+      "sourceUrl": "https://torneig-nadal-ueh.vercel.app/ca/partit/3f327f8a-6a56-4c8c-94ff-920800f8077e",
+      "lineups": {
+        "home": [
+          {
+            "number": 2,
+            "name": "Pol Robert S.",
+            "role": "",
+            "goals": 0
+          },
+          {
+            "number": 3,
+            "name": "Martí M.",
+            "role": "",
+            "goals": 0
+          },
+          {
+            "number": 7,
+            "name": "Blai R.",
+            "role": "",
+            "goals": 1
+          },
+          {
+            "number": 10,
+            "name": "Xavi S.",
+            "role": "P",
+            "goals": 0
+          },
+          {
+            "number": 17,
+            "name": "Nil S.",
+            "role": "",
+            "goals": 1
+          },
+          {
+            "number": 72,
+            "name": "Biel V.",
+            "role": "",
+            "goals": 0
+          }
+        ],
+        "away": [
+          {
+            "number": 17,
+            "name": "Guillem A.",
+            "role": "",
+            "goals": 0
+          },
+          {
+            "number": 18,
+            "name": "Guerau S.",
+            "role": "C",
+            "goals": 0
+          },
+          {
+            "number": 38,
+            "name": "Marc B.",
+            "role": "",
+            "goals": 0
+          },
+          {
+            "number": 57,
+            "name": "Izan M.",
+            "role": "",
+            "goals": 0
+          },
+          {
+            "number": 61,
+            "name": "Bru N.",
+            "role": "P",
+            "goals": 0
+          },
+          {
+            "number": 63,
+            "name": "Claudia G.",
+            "role": "",
+            "goals": 0
+          },
+          {
+            "number": 67,
+            "name": "Nil P.",
+            "role": "",
+            "goals": 2
+          }
+        ]
+      },
+      "staff": {
+        "home": [
+          {
+            "name": "Andreu V."
+          },
+          {
+            "name": "Marc V."
+          },
+          {
+            "name": "Alejandro D."
+          }
+        ],
+        "away": [
+          {
+            "name": "Susana C."
+          },
+          {
+            "name": "Jaume G."
+          },
+          {
+            "name": "Bruno P."
+          }
+        ]
+      },
+      "events": [
+        {
+          "part": "1A PART",
+          "clock": "17:24",
+          "team": "home",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "1A PART",
+          "clock": "17:06",
+          "team": "home",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "1A PART",
+          "clock": "16:58",
+          "team": "away",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "1A PART",
+          "clock": "10:23",
+          "team": "home",
+          "type": "Gol",
+          "number": 7,
+          "name": "Blai R."
+        },
+        {
+          "part": "1A PART",
+          "clock": "06:54",
+          "team": "away",
+          "type": "Gol",
+          "number": 67,
+          "name": "Nil P."
+        },
+        {
+          "part": "1A PART",
+          "clock": "03:29",
+          "team": "away",
+          "type": "Gol",
+          "number": 67,
+          "name": "Nil P."
+        },
+        {
+          "part": "1A PART",
+          "clock": "03:14",
+          "team": "away",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "1A PART",
+          "clock": "03:14",
+          "team": "away",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "1A PART",
+          "clock": "01:13",
+          "team": "home",
+          "type": "Falta d'equip"
+        },
+        {
+          "part": "1A PART",
+          "clock": "00:58",
+          "team": "home",
+          "type": "Gol",
+          "number": 17,
+          "name": "Nil S."
+        }
+      ],
+      "stats": [
+        {
+          "label": "Faltes d'equip 1a part",
+          "home": "3",
+          "away": "3"
+        },
+        {
+          "label": "Faltes d'equip 2a part",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "label": "Targetes blaves",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "label": "Targetes vermelles",
+          "home": "0",
+          "away": "0"
+        },
+        {
+          "label": "Directes (marcades/llançades)",
+          "home": "0/0",
+          "away": "0/0"
+        },
+        {
+          "label": "Penals (marcats/llançats)",
+          "home": "0/0",
+          "away": "0/0"
+        }
+      ],
+      "videoUrl": "https://www.esportplus.tv/stream/166431",
+      "videoCheckedAt": "2027-01-02T18:20:05.190Z"
+    }
+  ]
 }
