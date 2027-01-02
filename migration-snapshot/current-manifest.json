@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "e986434a44d4b94c717516d607656f204ca488f9",
+  "commit": "d0d017f39a78d8fdc23caf089a3860a8ecfdd8f5",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -980,7 +980,7 @@
     {
       "path": "ajuda.html",
       "mode": "100644",
-      "sha": "5bae94a1222996817d83e43073259d9a345ecd42"
+      "sha": "0f593cf92fd94a4222fd5bee492f363d7da81731"
     },
     {
       "path": "ajuda/index.html",
