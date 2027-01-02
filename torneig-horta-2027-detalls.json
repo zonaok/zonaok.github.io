@@ -1,6 +1,6 @@
 {
   "schema": "zonaok-horta-details-v1",
-  "checkedAt": "2027-01-02T17:12:38.515Z",
+  "checkedAt": "2027-01-02T17:41:19.008Z",
   "rows": [
     {
       "id": "amistos-horta-20270102-0900-toda",
@@ -5417,26 +5417,25 @@
         "away": "BARÇA"
       },
       "actaPath": "actes-horta-2027/i-34.pdf"
-    }
-  ],
-  "live": [
+    },
     {
       "id": "i-56",
-      "phase": "5è i 6è lloc",
       "date": "2027-01-02",
       "time": "16:30",
       "venue": "Pista Feliu i Codina (parquet)",
+      "phase": "5è i 6è lloc",
       "home": "CH CALDES",
       "away": "PATÍ VIC",
       "category": "Infantil",
       "homeScore": 4,
       "awayScore": 3,
-      "status": "live",
-      "phaseLabel": "2a part · 00:00",
-      "checkedAt": "2027-01-02T17:12:38.515Z",
       "sourceUrl": "https://torneig-nadal-ueh.vercel.app/ca/partit/856fe820-6925-4f83-bc52-3965cbcdfb60",
+      "actaCode": "5P",
+      "actaAvailable": true,
+      "actaRead": true,
       "videoUrl": null,
-      "videoCheckedAt": "2027-01-02T16:20:32.457Z",
+      "videoCheckedAt": "2027-01-02T17:41:19.008Z",
+      "checkedAt": "2027-01-02T17:41:19.008Z",
       "lineups": {
         "home": [
           {
@@ -5536,30 +5535,36 @@
       "staff": {
         "home": [
           {
-            "name": "Oriol V."
+            "name": "Montserrat F.",
+            "role": "auxiliar"
           },
           {
-            "name": "Montserrat F."
+            "name": "Sergi R.",
+            "role": "delegat"
           },
           {
-            "name": "Sergi R."
+            "name": "Jordi M.",
+            "role": "delegat"
           },
           {
-            "name": "Jordi M."
+            "name": "Oriol V.",
+            "role": "entrenador"
           }
         ],
         "away": [
           {
-            "name": "Xavier A."
+            "name": "Victor M.",
+            "role": "delegat"
           },
           {
-            "name": "Victor M."
+            "name": "Xavier A.",
+            "role": "entrenador"
           }
         ]
       },
       "events": [
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "14:42",
           "team": "away",
           "type": "Gol",
@@ -5567,13 +5572,13 @@
           "name": "Noah M."
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "13:10",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "10:18",
           "team": "away",
           "type": "Gol",
@@ -5581,7 +5586,7 @@
           "name": "Noah M."
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "09:37",
           "team": "home",
           "type": "Gol",
@@ -5589,15 +5594,15 @@
           "name": "Oriol F."
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "08:09",
           "team": "away",
-          "type": "Penal · gol",
+          "type": "Penal (gol)",
           "number": 2,
           "name": "Noah M."
         },
         {
-          "part": "1A PART",
+          "part": "1a",
           "clock": "01:03",
           "team": "home",
           "type": "Gol",
@@ -5605,13 +5610,19 @@
           "name": "Gerard E."
         },
         {
-          "part": "2A PART",
+          "part": "1a",
+          "clock": "00:00",
+          "team": null,
+          "type": "Fi de part"
+        },
+        {
+          "part": "2a",
           "clock": "04:22",
           "team": "away",
           "type": "Falta d'equip"
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "03:35",
           "team": "home",
           "type": "Gol",
@@ -5619,12 +5630,18 @@
           "name": "Oriol F."
         },
         {
-          "part": "2A PART",
+          "part": "2a",
           "clock": "00:31",
           "team": "home",
           "type": "Gol",
           "number": 8,
           "name": "Adrià R."
+        },
+        {
+          "part": "2a",
+          "clock": "00:00",
+          "team": null,
+          "type": "Fi de part"
         }
       ],
       "stats": [
@@ -5658,7 +5675,53 @@
           "home": "0/0",
           "away": "1/1"
         }
-      ]
+      ],
+      "scorers": [
+        {
+          "number": 2,
+          "name": "Noah M.",
+          "team": "away",
+          "goals": 3
+        },
+        {
+          "number": 7,
+          "name": "Oriol F.",
+          "team": "home",
+          "goals": 2
+        },
+        {
+          "number": 8,
+          "name": "Adrià R.",
+          "team": "home",
+          "goals": 1
+        },
+        {
+          "number": 22,
+          "name": "Gerard E.",
+          "team": "home",
+          "goals": 1
+        }
+      ],
+      "periods": [
+        {
+          "label": "1a part",
+          "home": 2,
+          "away": 3
+        },
+        {
+          "label": "2a part",
+          "home": 2,
+          "away": 0
+        }
+      ],
+      "observations": "Cap",
+      "referees": null,
+      "sourceTeams": {
+        "home": "CALDES",
+        "away": "VIC"
+      },
+      "actaPath": "actes-horta-2027/i-56.pdf"
     }
-  ]
+  ],
+  "live": []
 }
