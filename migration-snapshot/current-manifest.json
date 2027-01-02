@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "b105378727f7acde32b60d9fa10238481df4ef93",
+  "commit": "baf2b712c125ba2b8d619c5fc3fd0542fdc2e6b9",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -1725,7 +1725,7 @@
     {
       "path": "index.html",
       "mode": "100644",
-      "sha": "a28d133bdd628e4bfca1519e62787dcbb2136a51"
+      "sha": "9618fcacc8e6aa6a2c6c894829b2fb9356ecde28"
     },
     {
       "path": "inici/index.html",
@@ -3130,17 +3130,17 @@
     {
       "path": "torneigs.css",
       "mode": "100644",
-      "sha": "f0e3140c83468b1854a4058945f26ec887a28e5f"
+      "sha": "6514e22a8ca251ebfe0e6869d31171e53faade6b"
     },
     {
       "path": "torneigs.html",
       "mode": "100644",
-      "sha": "2fb2dcacda14d66266f1ad8cb29c47c5dd3c11a6"
+      "sha": "9843f75f2ebfb2dedfc8e3dd9302f52d630eadb2"
     },
     {
       "path": "torneigs.js",
       "mode": "100644",
-      "sha": "a35a74183571e86710737ba474ea31eb9d78db4e"
+      "sha": "eee32c6f8acd3032e8c8ea1ee6594065c4b10740"
     },
     {
       "path": "torneigs/index.html",
@@ -3490,12 +3490,12 @@
     {
       "path": "zonaok-amistosos.css",
       "mode": "100644",
-      "sha": "663bdca75151d5ee917c139e8f5742397bf9e483"
+      "sha": "7693c4d3670dcafecb68a244a0d0472e073dd996"
     },
     {
       "path": "zonaok-amistosos.js",
       "mode": "100644",
-      "sha": "60f571631f679399c9ba92bbb39c155f2d35ce7c"
+      "sha": "e85d82466d6716201f7cc64136a652528e6e87dc"
     },
     {
       "path": "zonaok-analytics-consent.js",
@@ -3680,7 +3680,7 @@
     {
       "path": "zonaok-horta-detall.js",
       "mode": "100644",
-      "sha": "9f81f988ce290200b711668db9de75b27b124d9b"
+      "sha": "848e160ca4c3a7acae9dad29b91bf39cf219953e"
     },
     {
       "path": "zonaok-informacio.css",

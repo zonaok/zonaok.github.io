@@ -995,7 +995,7 @@ function mergeRows(local,incoming){
  return merged;
 }
 let hortaDetailPacket=null,hortaReadModule=null;
-const loadHortaDetail=()=>import('./zonaok-horta-detall.js?v=20270102-horta2');
+const loadHortaDetail=()=>import('./zonaok-horta-detall.js?v=20270102-verd1');
 function officialHortaLive(r){
  if(r?.tournament?.id!==TOURNAMENT_HORTA||r.tournament.finished||!hortaReadModule)return null;
  return hortaReadModule.hortaLiveState(hortaDetailPacket,r.tournament.fixtureId,r.home.tournamentName||r.home.name,r.away.tournamentName||r.away.name);
@@ -1024,7 +1024,13 @@ function inPeriod(r,period,now){
  const key=r.date+'T'+r.time,day=now.slice(0,10);
  if(period==='live')return !!friendlyLiveState(r,now);
  // A local friendly without a score is still editable after kick-off.
- if(period==='past')return (r.homeScore!=null||r.visibility!=='public'||!!r.tournament)&&key<=now&&key>=dayShift(day,-7)+now.slice(10);
+ if(period==='past'){
+   if(key>now||key<dayShift(day,-7)+now.slice(10))return false;
+   // Actes i marcadors finals no comparteixen llista amb els partits en curs.
+   if(friendlyLiveState(r,now))return false;
+   if(r.tournament?.id===TOURNAMENT_HORTA)return r.tournament.finished===true;
+   return r.homeScore!=null||r.visibility!=='public'||!!r.tournament;
+ }
  if(period==='upcoming')return r.homeScore===null&&key>now&&key<=dayShift(day,7)+now.slice(10);
  if(period==='season'){const yr=Number(day.slice(0,4))-(day.slice(5,7)<'07'?1:0);return r.date>=yr+'-07-01'&&r.date<=(yr+1)+'-06-30';}
  return false;
