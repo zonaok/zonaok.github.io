@@ -1,6 +1,6 @@
 {
   "source": "carlesjfontanillas-beep/ZonaOK",
-  "commit": "cc14d618bcafad2b06d6577ea363f4df34466386",
+  "commit": "1ad7f9edc06890d0b8115472671d99546f926ba9",
   "entries": [
     {
       "path": ".github/workflows/browse-ai-connection-test.yml",
@@ -981,6 +981,11 @@
       "path": "actes-horta-2027/amistos-horta-20270102-1340-toda.pdf",
       "mode": "100644",
       "sha": "a7ec0bc504ef03ac3b3f8ea95a7be14959a4c6f9"
+    },
+    {
+      "path": "actes-horta-2027/i-34.pdf",
+      "mode": "100644",
+      "sha": "b6c54f6212cae91870f20331ffd7f26998461f3d"
     },
     {
       "path": "actes-horta-2027/i-78.pdf",
@@ -3160,12 +3165,12 @@
     {
       "path": "torneig-horta-2027-detalls.json",
       "mode": "100644",
-      "sha": "ce59cd8cca5a1b521d82e38cac965855607988e5"
+      "sha": "3c9b55e76f2d2386177d4459c4f343d70cdc28c4"
     },
     {
       "path": "torneig-horta-2027-resultats.json",
       "mode": "100644",
-      "sha": "59cf392a18a2f4d10353facc4f981e45dc29c7bf"
+      "sha": "9ac737c71e386ef84c62208ccc9207c92cc94b4d"
     },
     {
       "path": "torneig-horta-2027.json",
@@ -3540,7 +3545,7 @@
     {
       "path": "zonaok-amistosos-publics.json",
       "mode": "100644",
-      "sha": "affedc0ad8fc681c50733146cf1e7e5275677c65"
+      "sha": "dbd3f7c531994ba8519294d139e9f18616d8df52"
     },
     {
       "path": "zonaok-amistosos.css",
